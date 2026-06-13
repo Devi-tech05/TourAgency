@@ -10,10 +10,10 @@ namespace TourAgency.Entities
         public string FirstName { get; set; } = null!;
         public string LastName { get; set; } = null!;
         public DateTime DoB { get; set; }
-        // Todo: Move this to ComplexTypes with other contact info and use it in other entities
-        public string ContactPhone { get; set; } = null!;
+        public ContactInfo Contact { get; set; } = null!;
         public SystemColumns SystemColumns { get; set; } = null!;
 
         public ICollection<TouristTourLog> TourLogs { get; set; } = null!;
+        public ICollection<Order> Orders { get; set; } = null!;
     }
 }

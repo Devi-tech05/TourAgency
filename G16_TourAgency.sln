@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.5.11723.231
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourAgency.Entities", "TourAgency.Entities\TourAgency.Entities.csproj", "{5AF818E5-9833-4D98-A620-920A7E3D65F0}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourAgency.Repositories", "TourAgency.Repositories\TourAgency.Repositories.csproj", "{B33E2D53-F51A-4027-80A2-380DB3B3F9B3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourAgency.Repositories.Tests", "TourAgency.Repositories.Tests\TourAgency.Repositories.Tests.csproj", "{71F9A1D8-2293-439B-9553-DBCE621E674E}"
@@ -17,16 +15,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UnitTests", "UnitTests", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourAgency.Api", "TourAgency.Api\TourAgency.Api.csproj", "{93106C6C-0009-4CC7-8537-917651A2AFEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourAgency.Entities", "TourAgency.Entities\TourAgency.Entities.csproj", "{E62C3F21-F7F3-8656-9B1A-9F06E975FF68}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{5AF818E5-9833-4D98-A620-920A7E3D65F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{5AF818E5-9833-4D98-A620-920A7E3D65F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{5AF818E5-9833-4D98-A620-920A7E3D65F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{5AF818E5-9833-4D98-A620-920A7E3D65F0}.Release|Any CPU.Build.0 = Release|Any CPU
 		{B33E2D53-F51A-4027-80A2-380DB3B3F9B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{B33E2D53-F51A-4027-80A2-380DB3B3F9B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B33E2D53-F51A-4027-80A2-380DB3B3F9B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -47,6 +43,10 @@ Global
 		{93106C6C-0009-4CC7-8537-917651A2AFEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{93106C6C-0009-4CC7-8537-917651A2AFEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{93106C6C-0009-4CC7-8537-917651A2AFEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E62C3F21-F7F3-8656-9B1A-9F06E975FF68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E62C3F21-F7F3-8656-9B1A-9F06E975FF68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E62C3F21-F7F3-8656-9B1A-9F06E975FF68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E62C3F21-F7F3-8656-9B1A-9F06E975FF68}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
