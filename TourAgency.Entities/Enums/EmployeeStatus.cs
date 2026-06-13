@@ -2,10 +2,7 @@
 
 public enum EmployeeStatus
 {
-    Pending = 0,
-    Active = 1,
-    Inactive = 2,
-    Suspended = 3,
-    Locked = 4,
-    Deleted = 5
+    Active = 0,
+    Inactive = 1,
+    Locked = 2
 }

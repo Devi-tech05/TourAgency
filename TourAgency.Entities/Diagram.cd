@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
   <Class Name="TourAgency.Entities.Country" Collapsed="true">
-    <Position X="0.5" Y="1" Width="1.5" />
+    <Position X="0.5" Y="0.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>EAACAAAAAAAAAAAAAAAABASAAAAAAAAAAAAAAAAABAA=</HashCode>
       <FileName>Country.cs</FileName>
@@ -11,7 +11,7 @@
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TourAgency.Entities.City" Collapsed="true">
-    <Position X="0.5" Y="2.5" Width="1.5" />
+    <Position X="0.5" Y="2" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAACAEAAAAAAAAAAAAAAAAQAAAIAAAAAAAAAAAAABAA=</HashCode>
       <FileName>City.cs</FileName>
@@ -21,14 +21,14 @@
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TourAgency.Entities.HotelService" Collapsed="true">
-    <Position X="0.5" Y="5.5" Width="1.5" />
+    <Position X="0.5" Y="5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAACAEAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAABAA=</HashCode>
       <FileName>HotelService.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="TourAgency.Entities.Hotel" Collapsed="true">
-    <Position X="0.5" Y="4" Width="1.5" />
+    <Position X="0.5" Y="3.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>gAACAAAAAAAAAAAIAAAAAAQAAAAAAAIAgAAAAAAABAA=</HashCode>
       <FileName>Hotel.cs</FileName>
@@ -38,11 +38,53 @@
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TourAgency.Entities.Tourist" Collapsed="true">
-    <Position X="8.75" Y="2.5" Width="1.5" />
+    <Position X="9.25" Y="1.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAGAEAACAAAAAQAAAAAAAAACAAAAAAAAAAAAAAABAg=</HashCode>
+      <HashCode>AAECAEAACAAAAAQACAAAAAAACAAAAAAAAAAAAAAABAg=</HashCode>
       <FileName>Tourist.cs</FileName>
     </TypeIdentifier>
+  </Class>
+  <Class Name="TourAgency.Entities.Employee" Collapsed="true">
+    <Position X="4.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAEAEAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAABAg=</HashCode>
+      <FileName>Employee.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TourAgency.Entities.Administrator" Collapsed="true">
+    <Position X="3.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAEAAAA=</HashCode>
+      <FileName>Administrator.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TourAgency.Entities.TravelAgent" Collapsed="true">
+    <Position X="5.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>TravelAgent.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TourAgency.Entities.Tour">
+    <Position X="3.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAECAAAAAQAgAEAAAAAgAAAgAAGAAAAAAAAAAEAABAA=</HashCode>
+      <FileName>Tour.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Administrator" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="TourAgency.Entities.Order">
+    <Position X="5.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAAqAAAEAAQAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Order.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Tourist" />
+      <Property Name="TravelAgent" />
+    </ShowAsAssociation>
   </Class>
   <Font Name="Segoe UI" Size="10" />
 </ClassDiagram>

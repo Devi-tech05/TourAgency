@@ -2,15 +2,14 @@
 
 namespace TourAgency.Entities;
 
-public class Order
+public sealed class Order
 {
     public int Id { get; set; }
     public DateTime OrderDate { get; set; }
     public decimal TotalPrice { get; set; }
     public OrderStatus Status { get; set; }
 
+    public Tour Tour { get; set; } = null!;
     public Tourist Tourist { get; set; } = null!;
     public TravelAgent TravelAgent { get; set; } = null!;
-
-    public ICollection<OrderDetail> Details { get; set; } = null!;
 }

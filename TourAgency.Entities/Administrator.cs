@@ -1,7 +1,8 @@
-﻿namespace TourAgency.Entities
+﻿namespace TourAgency.Entities;
+
+public sealed class Administrator : Employee
 {
-    public sealed class Administrator : Employee
-    {
-        public string Department { get; set; } = null!;
-    }
+    public string Department { get; set; } = null!;
+
+    public ICollection<Tour> Tours { get; set; }
 }

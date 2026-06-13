@@ -1,15 +1,14 @@
 ﻿using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Entities
+namespace TourAgency.Entities;
+
+public abstract class Employee
 {
-    public abstract class Employee
-    {
-        public int Id { get; set; }
-        public string FirstName { get; set; } = null!;
-        public string LastName { get; set; } = null!;
-        public EmployeeStatus Status { get; set; }
-        public ContactInfo Contact { get; set; } = null!;
-        public SystemColumns SystemColumns { get; set; } = null!;
-    }
+    public int Id { get; set; }
+    public string FirstName { get; set; } = null!;
+    public string LastName { get; set; } = null!;
+    public EmployeeStatus Status { get; set; }
+    public ContactInfo Contact { get; set; } = null!;
+    public SystemColumns SystemColumns { get; set; } = null!;
 }
