@@ -1,38 +1,39 @@
 using Microsoft.EntityFrameworkCore;
-using TourAgency.Repositories.Database;
 using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
+public class BaseRepository<T> : IBaseRepository<T> where T : class
 {
-    protected readonly TourAgencyDbContext _context;
-    protected readonly DbSet<T> _dbSet;
+    private readonly DbContext _context;
+    private readonly DbSet<T> _dbSet;
 
-    protected BaseRepository(TourAgencyDbContext context)
+    public BaseRepository(DbContext context)
     {
-        _context = context ?? throw new ArgumentNullException(nameof(context));
-        _dbSet = context.Set<T>();
+        _context = context;
+        _dbSet = _context.Set<T>();
     }
 
-    public virtual async Task<T?> GetByIdAsync(int id)
-        => throw new NotImplementedException();
-
-    public virtual async Task<IEnumerable<T>> GetAllAsync()
-        => throw new NotImplementedException();
-
-    public virtual async Task AddAsync(T entity)
+    public async Task AddAsync(T entity)
     {
-        throw new NotImplementedException();
+        await _dbSet.AddAsync(entity);
+        await _context.SaveChangesAsync();
     }
 
-    public virtual async Task UpdateAsync(T entity)
+    public async Task DeleteAsync(T entity)
     {
-        throw new NotImplementedException();
+        _dbSet.Remove(entity);
+        await _context.SaveChangesAsync();
     }
+    public async Task<IEnumerable<T>> GetAllAsync()
+        => await _dbSet.AsNoTracking().ToListAsync();
 
-    public virtual async Task DeleteAsync(int id)
+    public async Task<T?> GetByIdAsync(params object[] keyValues)
+        => await _dbSet.FindAsync(keyValues);
+
+    public async Task UpdateAsync(T entity)
     {
-        throw new NotImplementedException();
+        _dbSet.Update(entity);
+        await _context.SaveChangesAsync();
     }
 }

@@ -22,6 +22,8 @@ namespace TourAgency.Repositories.Database.Configurations
             builder.Property(e => e.Status)
                 .IsRequired();
 
+            builder.ToTable(e => e.HasCheckConstraint("CK_PersonalInfo_Gender", "Gender in (M, F)"));
+
             builder.ComplexProperty(e => e.Contact, c =>
             {
                 c.Property(ct => ct.Email)
@@ -37,6 +39,11 @@ namespace TourAgency.Repositories.Database.Configurations
             });
 
             builder.ConfigureSystemColumns(e => e.SystemColumns);
+
+            builder.HasOne<User>()
+                .WithOne()
+                .HasForeignKey("UserId")
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
