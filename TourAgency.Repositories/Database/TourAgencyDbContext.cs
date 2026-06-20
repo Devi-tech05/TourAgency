@@ -9,6 +9,7 @@ public sealed class TourAgencyDbContext : DbContext
 {
     public TourAgencyDbContext(DbContextOptions<TourAgencyDbContext> options) : base(options) { }
 
+        base.OnModelCreating(modelBuilder);
     public DbSet<Country> Countries { get; set; }
     public DbSet<City> Cities { get; set; }
     public DbSet<Hotel> Hotels { get; set; }
