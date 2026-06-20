@@ -1,6 +1,4 @@
-﻿using TourAgency.Entities.Entities;
-
-namespace TourAgency.Entities.Bridges
+﻿namespace TourAgency.Entities.Entities
 {
     public sealed class TourDetails
     {
@@ -8,6 +6,8 @@ namespace TourAgency.Entities.Bridges
         public int Days { get; set; }
         public int Sequence { get; set; }
 
+        public int TourId { get; set; }
+        public Tour Tour { get; set; } = null!;
         public City City { get; set; } = null!;
         public Hotel? Hotel { get; set; }
     }

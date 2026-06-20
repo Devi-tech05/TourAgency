@@ -14,7 +14,7 @@ namespace TourAgency.Repositories.Database.Configurations
             builder.HasIndex(c => c.Name).IsUnique();
             builder.HasOne(c => c.Country)
                 .WithMany(c => c.Cities)
-                .HasForeignKey(c => c.Country.Id)
+                .HasForeignKey(c => c.CountryId)
                 .OnDelete(DeleteBehavior.Cascade);
             builder.ConfigureSystemColumns(c => c.SystemColumns);
         }

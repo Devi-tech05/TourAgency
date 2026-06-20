@@ -9,7 +9,12 @@ public sealed class TourAgencyDbContext : DbContext
 {
     public TourAgencyDbContext(DbContextOptions<TourAgencyDbContext> options) : base(options) { }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(TourAgencyDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+    }
+
     public DbSet<Country> Countries { get; set; }
     public DbSet<City> Cities { get; set; }
     public DbSet<Hotel> Hotels { get; set; }

@@ -1,5 +1,4 @@
-﻿using TourAgency.Entities.Bridges;
-using TourAgency.Entities.ComplexTypes;
+﻿using TourAgency.Entities.ComplexTypes;
 
 namespace TourAgency.Entities.Entities;
 
@@ -14,7 +13,7 @@ public sealed class Tour
     public decimal Price { get; set; }
 
     public ICollection<TourDetails> TourDetails { get; set; } = null!;
-    public ICollection<Order> Orders { get; set; } = null!; // პრობლრმა აქ
+    public ICollection<Order> Orders { get; set; } = null!;
 
     public SystemColumns SystemColumns { get; set; } = null!;
 
