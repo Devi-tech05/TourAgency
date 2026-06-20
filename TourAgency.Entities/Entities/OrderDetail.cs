@@ -1,4 +1,4 @@
-﻿namespace TourAgency.Entities;
+﻿namespace TourAgency.Entities.Entities;
 
 public class OrderDetail
 {

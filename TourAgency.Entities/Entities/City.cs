@@ -1,4 +1,5 @@
 ﻿using TourAgency.Entities.ComplexTypes;
+using TourAgency.Entities.Entities;
 
 namespace TourAgency.Entities;
 

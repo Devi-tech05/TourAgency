@@ -1,6 +1,6 @@
 ﻿using TourAgency.Entities.Enums;
 
-namespace TourAgency.Entities;
+namespace TourAgency.Entities.Entities;
 
 public class Order
 {

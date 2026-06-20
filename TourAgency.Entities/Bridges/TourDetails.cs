@@ -1,4 +1,6 @@
-﻿namespace TourAgency.Entities.Bridges
+﻿using TourAgency.Entities.Entities;
+
+namespace TourAgency.Entities.Bridges
 {
     public sealed class TourDetails
     {

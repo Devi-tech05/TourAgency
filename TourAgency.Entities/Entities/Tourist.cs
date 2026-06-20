@@ -1,7 +1,7 @@
 ﻿using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Logs;
 
-namespace TourAgency.Entities
+namespace TourAgency.Entities.Entities
 {
     public sealed class Tourist
     {

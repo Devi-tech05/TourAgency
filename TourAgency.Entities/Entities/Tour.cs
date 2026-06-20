@@ -1,7 +1,7 @@
 ﻿using TourAgency.Entities.Bridges;
 using TourAgency.Entities.ComplexTypes;
 
-namespace TourAgency.Entities;
+namespace TourAgency.Entities.Entities;
 
 public sealed class Tour
 {

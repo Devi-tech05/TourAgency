@@ -1,4 +1,6 @@
-﻿namespace TourAgency.Entities
+﻿using TourAgency.Entities.Entities;
+
+namespace TourAgency.Entities
 {
     public sealed class Administrator : Employee
     {

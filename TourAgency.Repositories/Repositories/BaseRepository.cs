@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TourAgency.Repositories.Database;
 using TourAgency.Services.Interfaces.Repositories;
 
-namespace TourAgency.Repositories;
+namespace TourAgency.Repositories.Repositories;
 
 public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 {
