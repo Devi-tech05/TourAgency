@@ -37,6 +37,11 @@ namespace TourAgency.Repositories.Database.Configurations
             });
 
             builder.ConfigureSystemColumns(t => t.SystemColumns);
+
+            builder.HasOne<User>()
+                .WithOne()
+                .HasForeignKey<Tourist>("UserId")
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

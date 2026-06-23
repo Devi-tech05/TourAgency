@@ -8,6 +8,8 @@ namespace TourAgency.Repositories.Database.Configurations
     {
         public void Configure(EntityTypeBuilder<TravelAgent> builder)
         {
+            builder.ToTable("TravelAgents");
+
             builder.Property(ta => ta.Specialty)
                 .IsRequired()
                 .HasMaxLength(100);

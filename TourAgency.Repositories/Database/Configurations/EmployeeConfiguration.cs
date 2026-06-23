@@ -9,9 +9,7 @@ namespace TourAgency.Repositories.Database.Configurations
     {
         public void Configure(EntityTypeBuilder<Employee> builder)
         {
-            builder.HasDiscriminator<string>("Type")
-                .HasValue<Administrator>("Administrator")
-                .HasValue<TravelAgent>("TravelAgent");
+            builder.ToTable("Employees");
 
             builder.Property(e => e.FirstName)
                 .IsRequired()
@@ -22,7 +20,7 @@ namespace TourAgency.Repositories.Database.Configurations
             builder.Property(e => e.Status)
                 .IsRequired();
 
-            builder.ToTable(e => e.HasCheckConstraint("CK_PersonalInfo_Gender", "Gender in (M, F)"));
+            builder.ToTable(e => e.HasCheckConstraint("CK_PersonalInfo_Gender", "[Gender] IN ('M', 'F')"));
 
             builder.ComplexProperty(e => e.Contact, c =>
             {
@@ -42,7 +40,7 @@ namespace TourAgency.Repositories.Database.Configurations
 
             builder.HasOne<User>()
                 .WithOne()
-                .HasForeignKey("UserId")
+                .HasForeignKey<Employee>("UserId")
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

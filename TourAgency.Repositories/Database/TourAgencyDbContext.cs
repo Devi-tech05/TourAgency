@@ -13,6 +13,10 @@ public sealed class TourAgencyDbContext : DbContext
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TourAgencyDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Employee>().ToTable("Employees");
+        modelBuilder.Entity<Administrator>().ToTable("Administrators");
+        modelBuilder.Entity<TravelAgent>().ToTable("TravelAgents");
     }
 
     public DbSet<Country> Countries { get; set; }
@@ -21,4 +25,9 @@ public sealed class TourAgencyDbContext : DbContext
     public DbSet<Tour> Tours { get; set; }
     public DbSet<Tourist> Tourists { get; set; }
     public DbSet<TouristTourLog> TouristTourLogs { get; set; }
+    public DbSet<User> Users { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+    public DbSet<Administrator> Administrators { get; set; }
+    public DbSet<TravelAgent> TravelAgents { get; set; }
+    public DbSet<Order> Orders { get; set; }    
 }

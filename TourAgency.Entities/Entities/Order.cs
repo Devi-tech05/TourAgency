@@ -14,6 +14,4 @@ public class Order
 
     public int TourId { get; set; }
     public Tour Tour { get; set; } = null!;
-
-    public ICollection<OrderDetail> Details { get; set; } = null!;
 }

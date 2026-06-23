@@ -17,9 +17,6 @@ namespace TourAgency.Repositories.Database.Configurations
             builder.HasOne(o => o.Tourist)
                 .WithMany(t => t.Orders)
                 .OnDelete(DeleteBehavior.Restrict);
-            builder.HasMany(o => o.Details)
-                .WithOne(d => d.TourOrder)
-                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
