@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace TourAgency.Controllers
+namespace TourAgency.Api.Controllers
 {
     [ApiController]
     [Route("[controller]")]

@@ -2,8 +2,7 @@
 {
     public sealed class TourDetails
     {
-        public int TourId { get; set; }
-        public int CityId { get; set; }
+        public string? ImageUrl { get; set; }
         public int DaysCount { get; set; }
         public int Order { get; set; }
 

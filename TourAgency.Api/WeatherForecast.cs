@@ -1,4 +1,4 @@
-namespace TourAgency
+namespace TourAgency.Api
 {
     public class WeatherForecast
     {

@@ -38,9 +38,9 @@
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TourAgency.Entities.Tourist" Collapsed="true">
-    <Position X="8.75" Y="2.5" Width="1.5" />
+    <Position X="2.75" Y="1" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAGAEAACAAAAAQAAAAAAAAACAAAAAAAAAAAAAAABAg=</HashCode>
+      <HashCode>AAECAEAACAAAAAQACAAAAAAACAAAAAAAAAAAAAAABAg=</HashCode>
       <FileName>Tourist.cs</FileName>
     </TypeIdentifier>
   </Class>

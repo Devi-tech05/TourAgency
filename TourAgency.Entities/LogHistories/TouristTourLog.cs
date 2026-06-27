@@ -1,4 +1,6 @@
-﻿namespace TourAgency.Entities.Logs
+﻿using TourAgency.Entities.Entities;
+
+namespace TourAgency.Entities.Logs
 {
     public sealed class TouristTourLog
     {

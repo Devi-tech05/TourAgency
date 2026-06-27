@@ -1,8 +1,10 @@
 <Solution>
+  <Folder Name="/UnitTests/">
+    <Project Path="../TourAgency.Repositories.Tests/TourAgency.Repositories.Tests.csproj" />
+    <Project Path="../TourAgency.Services.Tests/TourAgency.Services.Tests.csproj" />
+  </Folder>
   <Project Path="../TourAgency.Entities/TourAgency.Entities.csproj" />
-  <Project Path="../TourAgency.Repositories.Tests/TourAgency.Repositories.Tests.csproj" />
   <Project Path="../TourAgency.Repositories/TourAgency.Repositories.csproj" />
-  <Project Path="../TourAgency.Services.Tests/TourAgency.Services.Tests.csproj" />
   <Project Path="../TourAgency.Services/TourAgency.Services.csproj" />
   <Project Path="TourAgency.Api.csproj" />
 </Solution>
