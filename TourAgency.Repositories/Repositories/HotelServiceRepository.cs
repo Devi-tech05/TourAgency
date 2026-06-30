@@ -5,7 +5,7 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-public sealed class HotelServiceRepository : BaseRepository<HotelService>, IHotelServiceRepository
+internal sealed class HotelServiceRepository : BaseRepository<HotelService>, IHotelServiceRepository
 {
     public HotelServiceRepository(TourAgencyDbContext context) : base(context) { }
 }

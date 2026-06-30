@@ -5,7 +5,7 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-public sealed class UserRepository : BaseRepository<User>, IUserRepository
+internal sealed class UserRepository : BaseRepository<User>, IUserRepository
 {
     public UserRepository(TourAgencyDbContext context) : base(context) { }
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TourAgency.Entities;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Entities.Employee;
 
 namespace TourAgency.Repositories.Database.Configurations
 {

@@ -1,4 +1,4 @@
-using TourAgency.Entities.Entities;
+using TourAgency.Entities.Entities.Employee;
 
 namespace TourAgency.Services.Interfaces.Repositories;
 

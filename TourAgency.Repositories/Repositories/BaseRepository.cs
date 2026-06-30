@@ -4,7 +4,7 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
+internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 {
     private readonly DbContext _context;
     private readonly DbSet<T> _dbSet;
@@ -24,8 +24,8 @@ public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
     public async Task DeleteAsync(T entity) 
         => _dbSet.Remove(entity);
 
-    public async Task<IQueryable<T>> Query(Expression<Func<T, bool>> predicate)
-        => _dbSet.Where(predicate);
+    public async Task<IQueryable<T>> QuaryAsync(Expression<Func<T, bool>> predicate)
+        => await Task.FromResult(_dbSet.Where(predicate));
 
     public async Task<T?> GetByIdAsync(params object[] keyValues)
         => await _dbSet.FindAsync(keyValues);

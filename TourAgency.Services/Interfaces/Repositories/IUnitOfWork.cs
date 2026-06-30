@@ -1,6 +1,6 @@
 namespace TourAgency.Services.Interfaces.Repositories
 {
-    public interface IUnitOfWork
+    public interface IUnitOfWork : IDisposable, IAsyncDisposable
     {
         ICityRepository CityRepository { get; }
         ICountryRepository CountryRepository { get; }
@@ -17,5 +17,9 @@ namespace TourAgency.Services.Interfaces.Repositories
         IUserRepository UserRepository { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+        Task BeginTransactionAsync(CancellationToken cancellationToken = default);
+        Task CommitTransactionAsync(CancellationToken cancellationToken = default);
+        Task RollbackTransactionAsync(CancellationToken cancellationToken = default);
     }
 }

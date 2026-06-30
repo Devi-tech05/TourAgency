@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using TourAgency.Entities;
 
 namespace TourAgency.Repositories.Database.Configurations
 {

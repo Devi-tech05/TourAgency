@@ -1,7 +1,7 @@
 ﻿using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Entities.Entities
+namespace TourAgency.Entities.Entities.Employee
 {
     public abstract class Employee
     {
