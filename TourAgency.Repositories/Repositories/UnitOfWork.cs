@@ -4,7 +4,7 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-internal class UnitOfWork : IUnitOfWork
+internal sealed class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
 {
     private readonly TourAgencyDbContext _context;
     private IDbContextTransaction? _transaction;
@@ -74,6 +74,7 @@ internal class UnitOfWork : IUnitOfWork
 
         _transaction = _context.Database.BeginTransaction();
     }
+
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (_transaction is not null)
@@ -86,6 +87,7 @@ internal class UnitOfWork : IUnitOfWork
     {
         if (_transaction is null)
             throw new InvalidOperationException("No transaction is in progress.");
+
         try
         {
             _transaction.Commit();
@@ -95,6 +97,7 @@ internal class UnitOfWork : IUnitOfWork
             DisposeTransaction();
         }
     }
+
     public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (_transaction is null)
@@ -113,7 +116,8 @@ internal class UnitOfWork : IUnitOfWork
     public void RollbackTransaction()
     {
         if (_transaction is null)
-            return;
+            throw new InvalidOperationException("No transaction is in progress.");
+
         try
         {
             _transaction.Rollback();
@@ -123,10 +127,11 @@ internal class UnitOfWork : IUnitOfWork
             DisposeTransaction();
         }
     }
+
     public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (_transaction is null)
-            return;
+            throw new InvalidOperationException("No transaction is in progress.");
 
         try
         {
@@ -138,12 +143,39 @@ internal class UnitOfWork : IUnitOfWork
         }
     }
 
-    public void Dispose()
+    private void DisposeTransaction()
     {
-        Dispose(true);
-        GC.SuppressFinalize(this);
+        if (_transaction is null)
+        {
+            return;
+        }
+
+        _transaction.Dispose();
+        _transaction = null;
     }
-    protected virtual void Dispose(bool disposing)
+
+    private async ValueTask DisposeTransactionAsync()
+    {
+        if (_transaction is null)
+        {
+            return;
+        }
+
+        await _transaction.DisposeAsync();
+        _transaction = null;
+    }
+
+    private async ValueTask DisposeAsyncCore()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        await DisposeTransactionAsync();
+    }
+    
+    private void Dispose(bool disposing)
     {
         if (_disposed)
         {
@@ -153,7 +185,6 @@ internal class UnitOfWork : IUnitOfWork
         if (disposing)
         {
             DisposeTransaction();
-            _context.Dispose();
         }
 
         _disposed = true;
@@ -166,36 +197,15 @@ internal class UnitOfWork : IUnitOfWork
         Dispose(false);
         GC.SuppressFinalize(this);
     }
-    protected virtual async ValueTask DisposeAsyncCore()
-    {
-        if (_disposed)
-        {
-            return;
-        }
 
-        await DisposeTransactionAsync();
-        await _context.DisposeAsync();
-    }
-    
-    private void DisposeTransaction()
+    public void Dispose()
     {
-        if (_transaction is null)
-        {
-            return;
-        }
-
-        _transaction.Dispose();
-        _transaction = null;
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
-    private async ValueTask DisposeTransactionAsync()
+
+    ~UnitOfWork()
     {
-        if (_transaction is null)
-        {
-            return;
-        }
-
-        await _transaction.DisposeAsync();
-        _transaction = null;
+        Dispose(false);
     }
-    
 }

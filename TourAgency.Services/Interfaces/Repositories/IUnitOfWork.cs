@@ -1,6 +1,6 @@
 namespace TourAgency.Services.Interfaces.Repositories
 {
-    public interface IUnitOfWork : IDisposable, IAsyncDisposable
+    public interface IUnitOfWork
     {
         ICityRepository CityRepository { get; }
         ICountryRepository CountryRepository { get; }
