@@ -1,3 +1,4 @@
+using TourAgency.Entities.Entities.Employee;
 using Microsoft.EntityFrameworkCore;
 using TourAgency.Repositories.Database;
 using TourAgency.Services.Interfaces.Repositories;

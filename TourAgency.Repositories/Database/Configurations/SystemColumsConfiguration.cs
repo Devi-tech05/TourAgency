@@ -12,7 +12,7 @@ public static class SystemColumsConfiguration
         Expression<Func<TEntity, SystemColumns>> propertyExpression)
         where TEntity : class
     {
-        builder.ComplexProperty(propertyExpression, sc =>
+        builder.ComplexProperty(propertyExpression!, sc =>
         {
             sc.Property(s => s.IsDeleted)
                 .HasDefaultValue(false)

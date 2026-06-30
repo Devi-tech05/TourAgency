@@ -1,3 +1,4 @@
+using TourAgency.Entities.Entities.Employee;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -1,6 +1,6 @@
 ﻿using TourAgency.Entities.ComplexTypes;
 
-namespace TourAgency.Entities.Entities.Employee.Employee
+namespace TourAgency.Entities.Entities.Employee
 {
     public class TravelAgent : Employee
     {

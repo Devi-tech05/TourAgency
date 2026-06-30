@@ -16,7 +16,7 @@ public abstract class BaseService<T> : IBaseService<T> where T : class
     public Task<T?> GetByIdAsync(params object[] keyValues)
         => _repository.GetByIdAsync(keyValues);
 
-    public Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
+    public Task<IQueryable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
         => _repository.QuaryAsync(predicate);
 
     public Task CreateAsync(T entity)

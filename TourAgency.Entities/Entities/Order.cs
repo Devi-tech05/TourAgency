@@ -1,4 +1,5 @@
-﻿using TourAgency.Entities.Enums;
+﻿using TourAgency.Entities.Entities.Employee;
+using TourAgency.Entities.Enums;
 
 namespace TourAgency.Entities.Entities;
 
