@@ -13,6 +13,8 @@ public abstract class BaseService<T> : IBaseService<T> where T : class
         _repository = repository;
     }
 
+    //TODO: ვიცი, რომ ჩვეულებრივებიც უნდა, მაგრამ ჯერ იყოს ასე :)
+
     public Task<T?> GetByIdAsync(params object[] keyValues)
         => _repository.GetByIdAsync(keyValues);
 

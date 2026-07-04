@@ -2,25 +2,25 @@ using System.Linq.Expressions;
 using Moq;
 using TourAgency.Entities;
 using TourAgency.Services.Interfaces.Repositories;
+using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Services;
 
 namespace TourAgency.Services.Tests
 {
     public class BaseServiceTests
     {
-        private Mock<IBaseRepository<City>> _repositoryMock = null!;
-        private TestCityService _service = null!;
-
-        private sealed class TestCityService : BaseService<City>
-        {
-            public TestCityService(IBaseRepository<City> repository) : base(repository) { }
-        }
+        private Mock<ICityRepository> _repositoryMock = null!;
+        private Mock<IUnitOfWork> _unitOfWorkMock = null!;
+        private ICityService _service = null!;
 
         [SetUp]
         public void SetUp()
         {
-            _repositoryMock = new Mock<IBaseRepository<City>>();
-            _service = new TestCityService(_repositoryMock.Object);
+            _repositoryMock = new Mock<ICityRepository>();
+            _unitOfWorkMock = new Mock<IUnitOfWork>();
+            _unitOfWorkMock.Setup(u => u.CityRepository).Returns(_repositoryMock.Object);
+            var servicesFactory = new ServicesFactory(_unitOfWorkMock.Object);
+            _service = servicesFactory.CityService;
         }
 
         private static City CreateCity(int id = 1) => new()
@@ -34,7 +34,7 @@ namespace TourAgency.Services.Tests
         [Test]
         public void Constructor_DoesNotThrow_WhenRepositoryProvided()
         {
-            Assert.That(() => new TestCityService(_repositoryMock.Object), Throws.Nothing);
+            Assert.That(() => new ServicesFactory(_unitOfWorkMock.Object).CityService, Throws.Nothing);
         }
 
         #endregion
