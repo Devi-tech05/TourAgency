@@ -8,4 +8,5 @@ public class TouristService : BaseService<Tourist>, ITouristService
 {
     public TouristService(IUnitOfWork unitOfWork)
         : base(unitOfWork.TouristRepository) { }
+
 }
