@@ -9,4 +9,10 @@ public interface IBaseRepository<T> where T : class
     Task AddAsync(T entity);
     Task UpdateAsync(T entity);
     Task DeleteAsync(T entity);
+
+    T? GetById(params object[] keyValues);
+    IQueryable<T> Quary(Expression<Func<T, bool>> predicate);
+    void Add(T entity);
+    void Update(T entity);
+    void Delete(T entity);
 }

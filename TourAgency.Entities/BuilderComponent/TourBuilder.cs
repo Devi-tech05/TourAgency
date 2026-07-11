@@ -6,11 +6,21 @@ namespace TourAgency.Entities.Builders;
 
 public sealed class TourBuilder : ITourBuilder
 {
-    private readonly Tour _tour = new()
+    private readonly Tour _tour;
+
+    public TourBuilder()
     {
-        TourDetails = new List<TourDetails>(),
-        Orders = new List<Order>()
-    };
+        _tour = new Tour
+        {
+            TourDetails = new List<TourDetails>(),
+            Orders = new List<Order>()
+        };
+    }
+
+    public TourBuilder(Tour? tour)
+    {
+        _tour = tour == null ? new Tour() : tour;
+    }
 
     public ITourBuilder SetCode(string code)
     {
@@ -56,12 +66,6 @@ public sealed class TourBuilder : ITourBuilder
             Hotel = hotel,
             Tour = _tour
         });
-        return this;
-    }
-
-    public ITourBuilder SetSystemColumns(SystemColumns systemColumns)
-    {
-        _tour.SystemColumns = systemColumns;
         return this;
     }
 

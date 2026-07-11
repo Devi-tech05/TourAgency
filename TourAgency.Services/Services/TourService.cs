@@ -2,7 +2,8 @@ using TourAgency.Entities.Builders;
 using TourAgency.Entities.Entities;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs;
+using TourAgency.Services.Services.DTOs.Tours;
+using TourAgency.Services.Services.RootServices;
 
 namespace TourAgency.Services.Services;
 
@@ -15,32 +16,91 @@ public class TourService : BaseService<Tour>, ITourService
         _unitOfWork = unitOfWork;
     }
 
-    public int SearchTours(string destination, DateTime startDate, DateTime endDate)
+    public static int SearchTours(string destination, DateTime startDate, DateTime endDate)
     {
         throw new NotImplementedException();
     }
 
-    public int CreateTour(Tour tour) // კომპლექსურია
-    {
-        throw new NotImplementedException();
-    }
-
-    public int DeleteTour(int id) 
+    public static int DeleteTour(int id) 
     { 
         throw new NotImplementedException(); 
     }
 
-    public int GetTourDetails(int id)
+    public static int GetTourDetails(int id)
     {
         throw new NotImplementedException();
     }
 
-    public int GetTouringHistory(int touristId)
+    public static int GetTouringHistory(int touristId)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Tour> CreateTourAsAsync(CreateTourRequest request)
+    public Tour CreateTour(CreateTourDto request)
+    {
+        var tourBuilder = CreateOrChangeTour(request);
+        return tourBuilder.Build();
+    }
+
+    public Tour ChangeTour(ChangeTourDto request)
+    {
+        var tour = _unitOfWork.TourRepository.GetById(request.Id);
+        if (tour is null)
+            throw new InvalidOperationException($"Tour with id {request.Id} was not found.");
+
+        tour.TourDetails.Clear();
+
+        var tourBuilder = CreateOrChangeTour(request);
+
+        return tourBuilder.Build();
+    }
+
+    private ITourBuilder CreateOrChangeTour(CreateTourDto request, Tour? tour = null)
+    {
+        var tourBuilder = new TourBuilder(tour)
+            .SetCode(request.Code)
+            .SetTitle(request.Title)
+            .SetDescription(request.Description)
+            .SetDates(request.StartDate, request.EndDate)
+            .SetPrice(request.Price);
+        foreach (var detailRequest in request.Details)
+        {
+            var city = _unitOfWork.CityRepository.GetById(detailRequest.City.Id);
+            var hotel = detailRequest.Hotel != null
+                ? _unitOfWork.HotelRepository.GetById(detailRequest.Hotel.Id)
+                : null;
+            tourBuilder.AddDetail(
+                detailRequest.Days,
+                detailRequest.Sequence,
+                city!,
+                hotel
+            );
+        }
+
+        return tourBuilder;
+    }
+
+    public void DeactivateTour(int id)
+    {
+        var tour = _unitOfWork.TourRepository.GetById(id);
+        if (tour is null)
+            throw new InvalidOperationException($"Tour with id {id} was not found.");
+
+        tour.IsActive = false;
+        _unitOfWork.SaveChanges();
+    }
+
+    public void ActivateTour(int id)
+    {
+        var tour = _unitOfWork.TourRepository.GetById(id);
+        if (tour is null)
+            throw new InvalidOperationException($"Tour with id {id} was not found.");
+
+        tour.IsActive = true;
+        _unitOfWork.SaveChanges();
+    }
+
+    /*public async Task<Tour> CreateTourAsAsync(CreateTourDto request)
     {
         var tourBuilder = new TourBuilder()
             .SetCode(request.Code)
@@ -65,5 +125,5 @@ public class TourService : BaseService<Tour>, ITourService
         }
 
         return tourBuilder.Build();
-    }
+    }*/
 }

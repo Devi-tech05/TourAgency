@@ -1,9 +1,9 @@
 ﻿using TourAgency.Entities;
 using TourAgency.Entities.Entities;
 
-namespace TourAgency.Services.Services.DTOs;
+namespace TourAgency.Services.Services.DTOs.Tours;
 
-public sealed class CreateTourRequest
+public class CreateTourDto
 {
     public string Code { get; set; } = null!;
     public string Title { get; set; } = null!;
@@ -12,10 +12,10 @@ public sealed class CreateTourRequest
     public DateTime EndDate { get; set; }
     public decimal Price { get; set; }
 
-    public List<CreateTourDetailRequest> Details { get; set; } = [];
+    public List<CreateTourDetailDto> Details { get; set; } = [];
 }
 
-public sealed class CreateTourDetailRequest
+public class CreateTourDetailDto
 {
     public int Days { get; set; }
     public int Sequence { get; set; }

@@ -28,6 +28,8 @@ namespace TourAgency.Repositories.Database.Configurations
                 .WithOne(td => td.Tour)
                 .HasForeignKey(td => td.TourId)
                 .OnDelete(DeleteBehavior.Cascade);
+            builder.Property(t => t.IsActive)
+                .HasDefaultValue(true);
             builder.ConfigureSystemColumns(t => t.SystemColumns);
         }
     }

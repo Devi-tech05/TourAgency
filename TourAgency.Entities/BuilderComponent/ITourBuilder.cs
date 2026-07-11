@@ -11,6 +11,5 @@ public interface ITourBuilder
     ITourBuilder SetDates(DateTime startDate, DateTime endDate);
     ITourBuilder SetPrice(decimal price);
     ITourBuilder AddDetail(int days, int sequence, City city, Hotel? hotel);
-    ITourBuilder SetSystemColumns(SystemColumns systemColumns);
     Tour Build();
 }

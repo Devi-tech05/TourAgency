@@ -29,4 +29,19 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 
     public async Task<T?> GetByIdAsync(params object[] keyValues)
         => await _dbSet.FindAsync(keyValues);
+
+    public void Add(T entity)
+        => _dbSet.Add(entity);
+
+    public void Update(T entity)
+        => _dbSet.Update(entity);
+
+    public void Delete(T entity)
+        => _dbSet.Remove(entity);
+
+    public IQueryable<T> Quary(Expression<Func<T, bool>> predicate)
+        => _dbSet.Where(predicate);
+
+    public T? GetById(params object[] keyValues)
+        => _dbSet.Find(keyValues);
 }
