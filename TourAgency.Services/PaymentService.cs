@@ -1,9 +1,9 @@
 ﻿using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs.Payment;
+using TourAgency.Services.Models.Payment;
 
-namespace TourAgency.Services.Services
+namespace TourAgency.Services
 {
     public class PaymentService : IPaymentService
     {
@@ -12,11 +12,6 @@ namespace TourAgency.Services.Services
         public PaymentService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-        }
-
-        public void CancelAndRefund(int orderId)
-        {
-            throw new NotImplementedException();
         }
 
         public PaymentStatus GetPaymentStatus(int orderId)
@@ -30,11 +25,6 @@ namespace TourAgency.Services.Services
         }
 
         public void MarkAsPaid(int orderId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public RefundResultDto RefundPayment(int orderId)
         {
             throw new NotImplementedException();
         }

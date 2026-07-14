@@ -1,7 +1,7 @@
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
 
-namespace TourAgency.Services.Services.RootServices
+namespace TourAgency.Services.RootServices
 {
     public class ServicesFactory
     {

@@ -1,10 +1,10 @@
 using TourAgency.Entities.Entities.Employee;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs.Tourists;
-using TourAgency.Services.Services.RootServices;
+using TourAgency.Services.Models.Tourists;
+using TourAgency.Services.RootServices;
 
-namespace TourAgency.Services.Services;
+namespace TourAgency.Services;
 
 public class TravelAgentService : BaseService<TravelAgent>, ITravelAgentService
 {

@@ -1,6 +1,6 @@
 ﻿using TourAgency.Entities.Enums;
 
-namespace TourAgency.Services.Services.DTOs.Employees
+namespace TourAgency.Services.Models.Employees
 {
     public sealed class CreateTravelAgentDto
     {

@@ -1,10 +1,10 @@
 using TourAgency.Entities.Entities;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs.Orders;
-using TourAgency.Services.Services.RootServices;
+using TourAgency.Services.Models.Orders;
+using TourAgency.Services.RootServices;
 
-namespace TourAgency.Services.Services;
+namespace TourAgency.Services;
 
 public class OrderService : BaseService<Order>, IOrderService
 {

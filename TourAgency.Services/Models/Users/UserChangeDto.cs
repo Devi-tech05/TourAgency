@@ -1,6 +1,6 @@
-﻿namespace TourAgency.Services.Services.DTOs.Users
+﻿namespace TourAgency.Services.Models.Users
 {
-    public class UserRegisterDto : UserLoginDto
+    public class UserChangeDto
     {
         public required string FirstName { get; set; }
         public required string LastName { get; set; }
@@ -9,5 +9,6 @@
         public required string Email { get; set; }
         public string? Phone { get; set; }
         public string? Address { get; set; }
+        public string? ImageUrl { get; set; }
     }
 }

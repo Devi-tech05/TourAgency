@@ -3,10 +3,10 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs.Employees;
-using TourAgency.Services.Services.RootServices;
+using TourAgency.Services.Models.Employees;
+using TourAgency.Services.RootServices;
 
-namespace TourAgency.Services.Services;
+namespace TourAgency.Services;
 
 public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administrator>(unitOfWork.AdministratorRepository), IAdministratorService
 {

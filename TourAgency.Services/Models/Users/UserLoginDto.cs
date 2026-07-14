@@ -1,4 +1,4 @@
-﻿namespace TourAgency.Services.Services.DTOs.Users
+﻿namespace TourAgency.Services.Models.Users
 {
     public class UserLoginDto : UserPasswordDto
     {

@@ -2,16 +2,16 @@ using TourAgency.Entities.Builders;
 using TourAgency.Entities.Entities;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Services.DTOs.Tours;
-using TourAgency.Services.Services.RootServices;
+using TourAgency.Services.Models.Tours;
+using TourAgency.Services.RootServices;
 
-namespace TourAgency.Services.Services;
+namespace TourAgency.Services;
 
 public class TourService : BaseService<Tour>, ITourService
 {
     private readonly IUnitOfWork _unitOfWork;
-    public TourService(IUnitOfWork unitOfWork)
-        : base(unitOfWork.TourRepository) 
+    public TourService(IUnitOfWork? unitOfWork)
+        : base(unitOfWork?.TourRepository) 
     {
         _unitOfWork = unitOfWork;
     }

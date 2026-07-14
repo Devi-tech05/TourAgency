@@ -1,4 +1,4 @@
-﻿namespace TourAgency.Services.Services.DTOs.Orders
+﻿namespace TourAgency.Services.Models.Orders
 {
     public class DeleteOrderDro
     {

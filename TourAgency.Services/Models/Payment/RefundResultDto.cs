@@ -1,4 +1,4 @@
-﻿namespace TourAgency.Services.Services.DTOs.Payment;
+﻿namespace TourAgency.Services.Models.Payment;
 
 public sealed class RefundResultDto
 {

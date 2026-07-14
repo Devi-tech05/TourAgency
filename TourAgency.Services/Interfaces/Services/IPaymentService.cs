@@ -1,5 +1,5 @@
 ﻿using TourAgency.Entities.Enums;
-using TourAgency.Services.Services.DTOs.Payment;
+using TourAgency.Services.Models.Payment;
 
 namespace TourAgency.Services.Interfaces.Services
 {
@@ -8,7 +8,5 @@ namespace TourAgency.Services.Interfaces.Services
         PaymentStatus GetPaymentStatus(int orderId);
         bool IsPaid(int orderId);
         void MarkAsPaid(int orderId);
-        void CancelAndRefund(int orderId);
-        RefundResultDto RefundPayment(int orderId);
     }
 }

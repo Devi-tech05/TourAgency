@@ -10,4 +10,8 @@
     <ProjectReference Include="..\TourAgency.Entities\TourAgency.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\Responses\" />
+  </ItemGroup>
+
 </Project>

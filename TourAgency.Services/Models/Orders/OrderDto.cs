@@ -2,7 +2,7 @@
 using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Services.Services.DTOs.Orders
+namespace TourAgency.Services.Models.Orders
 {
     public class OrderDto
     {

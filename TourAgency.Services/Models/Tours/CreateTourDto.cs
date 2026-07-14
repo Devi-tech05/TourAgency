@@ -1,7 +1,7 @@
 ﻿using TourAgency.Entities;
 using TourAgency.Entities.Entities;
 
-namespace TourAgency.Services.Services.DTOs.Tours;
+namespace TourAgency.Services.Models.Tours;
 
 public class CreateTourDto
 {

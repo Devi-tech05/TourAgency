@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
 
-namespace TourAgency.Services.Services.RootServices;
+namespace TourAgency.Services.RootServices;
 
 public abstract class BaseService<T> : IBaseService<T> where T : class
 {
