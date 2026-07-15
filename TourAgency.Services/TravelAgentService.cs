@@ -11,7 +11,7 @@ public class TravelAgentService : BaseService<TravelAgent>, ITravelAgentService
     public TravelAgentService(IUnitOfWork unitOfWork)
         : base(unitOfWork.TravelAgentRepository) { }
 
-    public static int SaveTouristPresonalData(TouristDto tourist)
+    public static int SaveTouristPresonalData(TouristRequest tourist)
     {
         throw new NotImplementedException();
     }

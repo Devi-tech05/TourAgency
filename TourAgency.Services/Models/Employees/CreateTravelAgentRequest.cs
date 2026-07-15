@@ -2,7 +2,7 @@
 
 namespace TourAgency.Services.Models.Employees
 {
-    public sealed class CreateTravelAgentDto
+    public sealed class CreateTravelAgentRequest
     {
         public string FirstName { get; set; } = null!;
         public string LastName { get; set; } = null!;

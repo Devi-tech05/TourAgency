@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities;
 
 namespace TourAgency.Services.Models.Tours;
 
-public class CreateTourDto
+public class CreateTourRequest
 {
     public string Code { get; set; } = null!;
     public string Title { get; set; } = null!;
@@ -12,10 +12,10 @@ public class CreateTourDto
     public DateTime EndDate { get; set; }
     public decimal Price { get; set; }
 
-    public List<CreateTourDetailDto> Details { get; set; } = [];
+    public List<CreateTourDetailRequest> Details { get; set; } = [];
 }
 
-public class CreateTourDetailDto
+public class CreateTourDetailRequest
 {
     public int Days { get; set; }
     public int Sequence { get; set; }

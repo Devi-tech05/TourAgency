@@ -17,7 +17,7 @@ public class OrderService : BaseService<Order>, IOrderService
         _unitOfWork = unitOfWork;
     }
 
-    public Order OrderTour(OrderDto order)
+    public Order OrderTour(OrderRequest order)
     {
         var tourist = _unitOfWork.TouristRepository.GetById(order.TouristId)
             ?? throw new InvalidOperationException($"Tourist with id {order.TouristId} was not found.");
@@ -45,7 +45,7 @@ public class OrderService : BaseService<Order>, IOrderService
         return newOrder;
     }
 
-    public void CancelOrder(DeleteOrderDro order)
+    public void CancelOrder(DeleteOrderRequest order)
     {
         var existingOrder = _unitOfWork.OrderRepository.GetById(order.Id)
             ?? throw new InvalidOperationException($"Order with id {order.Id} was not found.");

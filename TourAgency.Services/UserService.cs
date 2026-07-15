@@ -17,12 +17,12 @@ public class UserService : BaseService<User>, IUserService
         throw new NotImplementedException();
     }
 
-    public static int ChangeProfile(UserChangeDto user)
+    public static int ChangeProfile(UserChangeRequest user)
     {
         throw new NotImplementedException();
     }
 
-    public static int ChangePassword(UserPasswordDto user)//Todo: Change Dto to Models
+    public static int ChangePassword(UserPasswordRequest user)
     {
         throw new NotImplementedException();
     }

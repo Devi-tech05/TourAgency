@@ -36,13 +36,13 @@ public class TourService : BaseService<Tour>, ITourService
         throw new NotImplementedException();
     }
 
-    public Tour CreateTour(CreateTourDto request)
+    public Tour CreateTour(CreateTourRequest request)
     {
         var tourBuilder = CreateOrChangeTour(request);
         return tourBuilder.Build();
     }
 
-    public Tour ChangeTour(ChangeTourDto request)
+    public Tour ChangeTour(ChangeTourRequest request)
     {
         var tour = _unitOfWork.TourRepository.GetById(request.Id);
         if (tour is null)
@@ -55,7 +55,7 @@ public class TourService : BaseService<Tour>, ITourService
         return tourBuilder.Build();
     }
 
-    private ITourBuilder CreateOrChangeTour(CreateTourDto request, Tour? tour = null)
+    private ITourBuilder CreateOrChangeTour(CreateTourRequest request, Tour? tour = null)
     {
         var tourBuilder = new TourBuilder(tour)
             .SetCode(request.Code)
@@ -100,7 +100,7 @@ public class TourService : BaseService<Tour>, ITourService
         _unitOfWork.SaveChanges();
     }
 
-    /*public async Task<Tour> CreateTourAsAsync(CreateTourDto request)
+    /*public async Task<Tour> CreateTourAsAsync(CreateTourRequest request)
     {
         var tourBuilder = new TourBuilder()
             .SetCode(request.Code)

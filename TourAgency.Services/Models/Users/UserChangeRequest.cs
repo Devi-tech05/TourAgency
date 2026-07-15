@@ -1,6 +1,6 @@
 ﻿namespace TourAgency.Services.Models.Users
 {
-    public class UserChangeDto
+    public class UserChangeRequest
     {
         public required string FirstName { get; set; }
         public required string LastName { get; set; }

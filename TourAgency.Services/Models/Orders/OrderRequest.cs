@@ -4,7 +4,7 @@ using TourAgency.Entities.Enums;
 
 namespace TourAgency.Services.Models.Orders
 {
-    public class OrderDto
+    public class OrderRequest
     {
         public int TouristId { get; set; }
         public int EmployeeId { get; set; }

@@ -3,7 +3,7 @@
 namespace TourAgency.Services.Models.Requests;
 
 //Todo: Change into Records
-public sealed class UserRegisterRequest : UserLoginDto
+public sealed class UserRegisterRequest : UserLoginRequest
 {
     public required string FirstName { get; set; }
     public required string LastName { get; set; }

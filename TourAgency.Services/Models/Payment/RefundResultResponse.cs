@@ -1,6 +1,6 @@
 ﻿namespace TourAgency.Services.Models.Payment;
 
-public sealed class RefundResultDto
+public sealed class RefundResultResponse
 {
     public bool Success { get; set; }
     public string TransactionId { get; set; } = null!;
