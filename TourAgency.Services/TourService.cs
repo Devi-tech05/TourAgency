@@ -2,7 +2,7 @@ using TourAgency.Entities.Builders;
 using TourAgency.Entities.Entities;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Tours;
+using TourAgency.Services.Models.Requests.Tours;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;

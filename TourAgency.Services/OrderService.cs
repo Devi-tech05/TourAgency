@@ -2,7 +2,7 @@ using TourAgency.Entities.Entities;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Orders;
+using TourAgency.Services.Models.Requests.Orders;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;

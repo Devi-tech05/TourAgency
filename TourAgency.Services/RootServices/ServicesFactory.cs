@@ -14,7 +14,6 @@ namespace TourAgency.Services.RootServices
         private readonly Lazy<IAdministratorService> _administratorService;
         private readonly Lazy<ITravelAgentService> _travelAgentService;
         private readonly Lazy<IUserService> _userService;
-        private readonly Lazy<IPaymentService> _paymentService;
         #endregion
 
         public ServicesFactory(IUnitOfWork unitOfWork)
@@ -27,7 +26,6 @@ namespace TourAgency.Services.RootServices
             _administratorService = new Lazy<IAdministratorService>(() => new AdministratorService(_unitOfWork));
             _travelAgentService = new Lazy<ITravelAgentService>(() => new TravelAgentService(_unitOfWork));
             _userService = new Lazy<IUserService>(() => new UserService(_unitOfWork));
-            _paymentService = new Lazy<IPaymentService>(() => new PaymentService(_unitOfWork));
         }
 
         #region Properties
@@ -37,7 +35,6 @@ namespace TourAgency.Services.RootServices
         public IAdministratorService AdministratorService => _administratorService.Value;
         public ITravelAgentService TravelAgentService => _travelAgentService.Value;
         public IUserService UserService => _userService.Value;
-        public IPaymentService PaymentService => _paymentService.Value;
         #endregion
     }
 }

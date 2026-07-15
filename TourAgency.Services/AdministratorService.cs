@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Employees;
+using TourAgency.Services.Models.Requests.Employees;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;
@@ -30,6 +30,9 @@ public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administ
 
     public void DeleteAgent(int id)
     {
+        if(id <= 0)
+            throw new ArgumentException("Id must be greater than zero.", nameof(id));
+
         var agent = _unitOfWork.TravelAgentRepository.GetById(id);
         if (agent is null)
             throw new InvalidOperationException($"Agent with id {id} was not found.");
@@ -40,6 +43,9 @@ public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administ
 
     public void AssignRole(int agentId, Role role)
     {
+        if(agentId <= 0)
+            throw new ArgumentException("Agent id must be greater than zero.", nameof(agentId));
+
         var agent = _unitOfWork.TravelAgentRepository.GetById(agentId);
         if (agent is null)
             throw new InvalidOperationException($"Agent with id {agentId} was not found.");

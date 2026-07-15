@@ -1,8 +1,7 @@
 using TourAgency.Entities.Entities;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests;
-using TourAgency.Services.Models.Users;
+using TourAgency.Services.Models.Requests.Users;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;
