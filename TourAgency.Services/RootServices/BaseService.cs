@@ -10,7 +10,7 @@ public abstract class BaseService<T> : IBaseService<T> where T : class
 
     protected BaseService(IBaseRepository<T> repository)
     {
-        _repository = repository;
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository), "Repository cannot be null.");
     }
 
     //TODO: ვიცი, რომ ჩვეულებრივებიც უნდა, მაგრამ ჯერ იყოს ასე :)

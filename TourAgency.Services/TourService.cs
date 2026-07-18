@@ -1,5 +1,5 @@
-using TourAgency.Entities.Builders;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Logs;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Tours;
@@ -11,35 +11,102 @@ public class TourService : BaseService<Tour>, ITourService
 {
     private readonly IUnitOfWork _unitOfWork;
     public TourService(IUnitOfWork? unitOfWork)
-        : base(unitOfWork?.TourRepository) 
+        : base(unitOfWork!.TourRepository) 
     {
         _unitOfWork = unitOfWork;
     }
 
-    public static int SearchTours(string destination, DateTime startDate, DateTime endDate)
+    public IEnumerable<Tour> SearchTours(string destination, DateTime? startDate, DateTime? endDate)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(destination))
+            throw new ArgumentException("Destination cannot be null or empty.", nameof(destination));
+
+        var query = 
+            from tour in _unitOfWork.TourRepository.Quary(t => t.IsActive)
+            where tour.StartDate >= startDate
+                && tour.EndDate <= endDate
+                && tour.TourDetails.Any(td => td.City.Name.Contains(destination)
+                                        || td.City.Country.Name.Contains(destination))
+            select tour;
+
+        return [.. query];
     }
 
-    public static int DeleteTour(int id) 
-    { 
-        throw new NotImplementedException(); 
+    public async Task<IEnumerable<Tour>> SearchToursAsync(string destination, DateTime? startDate, DateTime? endDate)
+    {
+        if (string.IsNullOrWhiteSpace(destination))
+            throw new ArgumentException("Destination cannot be null or empty.", nameof(destination));
+
+        var query =
+            from tour in  await _unitOfWork.TourRepository.QuaryAsync(t => t.IsActive)
+            where tour.StartDate >= startDate
+                && tour.EndDate <= endDate
+                && tour.TourDetails.Any(td => td.City.Name.Contains(destination)
+                                        || td.City.Country.Name.Contains(destination))
+            select tour;
+
+        return [.. query];
     }
 
-    public static int GetTourDetails(int id)
+    public IEnumerable<TourDetails> GetTourDetails(int id)
     {
-        throw new NotImplementedException();
+        if (id <= 0)
+            throw new ArgumentException("Tour ID must be greater than zero.", nameof(id));
+
+        var tourExists = _unitOfWork.TourRepository.GetById(id) is not null;
+        if (!tourExists)
+            throw new InvalidOperationException($"Tour with id {id} was not found.");
+
+        return [.. _unitOfWork.TourDetailsRepository.Quary(td => td.TourId == id)];
     }
 
-    public static int GetTouringHistory(int touristId)
+    public async Task<IEnumerable<TourDetails>> GetTourDetailsAsync(int id)
     {
-        throw new NotImplementedException();
+        if (id <= 0)
+            throw new ArgumentException("Tour ID must be greater than zero.", nameof(id));
+
+        var tourExists = await _unitOfWork.TourRepository.GetByIdAsync(id) is not null;
+        if (!tourExists)
+            throw new InvalidOperationException($"Tour with id {id} was not found.");
+
+        return [.. await _unitOfWork.TourDetailsRepository.QuaryAsync(td => td.TourId == id)];
+    }
+
+    public IEnumerable<TouristTourLog> GetTouringHistory(int touristId)
+    {
+        if (touristId <= 0)
+            throw new ArgumentException("Tourist ID must be greater than zero.", nameof(touristId));
+
+        var exitingTourHistory = _unitOfWork.TouristTourLogRepository.GetById(touristId);
+        if (exitingTourHistory is null)
+            throw new InvalidOperationException($"Tourist with id {touristId} was not found.");
+
+        return [.. _unitOfWork.TouristTourLogRepository.Quary(tl => tl.TouristId == touristId)];
+    }
+
+    public async Task<IEnumerable<TouristTourLog>> GetTouringHistoryAsync(int touristId)
+    {
+        if (touristId <= 0)
+            throw new ArgumentException("Tourist ID must be greater than zero.", nameof(touristId));
+        
+        var exitingTourHistory = await _unitOfWork.TouristTourLogRepository.GetByIdAsync(touristId);
+        if (exitingTourHistory is null)
+            throw new InvalidOperationException($"Tourist with id {touristId} was not found.");
+
+        return [.. await _unitOfWork.TouristTourLogRepository.QuaryAsync(tl => tl.TouristId == touristId)];
     }
 
     public Tour CreateTour(CreateTourRequest request)
     {
-        var tourBuilder = CreateOrChangeTour(request);
-        return tourBuilder.Build();
+        var tour = new Tour
+        {
+            TourDetails = new List<TourDetails>(),
+            Orders = new List<Order>()
+        };
+
+        MapRequestToTour(request, tour);
+        Validate(tour);
+        return tour;
     }
 
     public Tour ChangeTour(ChangeTourRequest request)
@@ -50,34 +117,9 @@ public class TourService : BaseService<Tour>, ITourService
 
         tour.TourDetails.Clear();
 
-        var tourBuilder = CreateOrChangeTour(request);
-
-        return tourBuilder.Build();
-    }
-
-    private ITourBuilder CreateOrChangeTour(CreateTourRequest request, Tour? tour = null)
-    {
-        var tourBuilder = new TourBuilder(tour)
-            .SetCode(request.Code)
-            .SetTitle(request.Title)
-            .SetDescription(request.Description)
-            .SetDates(request.StartDate, request.EndDate)
-            .SetPrice(request.Price);
-        foreach (var detailRequest in request.Details)
-        {
-            var city = _unitOfWork.CityRepository.GetById(detailRequest.City.Id);
-            var hotel = detailRequest.Hotel != null
-                ? _unitOfWork.HotelRepository.GetById(detailRequest.Hotel.Id)
-                : null;
-            tourBuilder.AddDetail(
-                detailRequest.Days,
-                detailRequest.Sequence,
-                city!,
-                hotel
-            );
-        }
-
-        return tourBuilder;
+        MapRequestToTour(request, tour);
+        Validate(tour);
+        return tour;
     }
 
     public void DeactivateTour(int id)
@@ -100,30 +142,46 @@ public class TourService : BaseService<Tour>, ITourService
         _unitOfWork.SaveChanges();
     }
 
-    /*public async Task<Tour> CreateTourAsAsync(CreateTourRequest request)
+    private static void Validate(Tour tour)
     {
-        var tourBuilder = new TourBuilder()
-            .SetCode(request.Code)
-            .SetTitle(request.Title)
-            .SetDescription(request.Description)
-            .SetDates(request.StartDate, request.EndDate)
-            .SetPrice(request.Price);
+        if (string.IsNullOrWhiteSpace(tour.Code))
+            throw new InvalidOperationException("Tour code is required.");
+        if (string.IsNullOrWhiteSpace(tour.Title))
+            throw new InvalidOperationException("Tour title is required.");
+        if (tour.EndDate < tour.StartDate)
+            throw new InvalidOperationException("End date must be after start date.");
+        if (tour.TourDetails.Count == 0)
+            throw new InvalidOperationException("Tour must have at least one detail (city/day).");
+    }
+
+    private void MapRequestToTour(CreateTourRequest request, Tour tour)
+    {
+        tour.Code = request.Code;
+        tour.Title = request.Title;
+        tour.Description = request.Description;
+        tour.StartDate = request.StartDate;
+        tour.EndDate = request.EndDate;
+        tour.Price = request.Price;
 
         foreach (var detailRequest in request.Details)
         {
-            var city = await _unitOfWork.CityRepository.GetByIdAsync(detailRequest.City.Id);
+            var city = _unitOfWork.CityRepository.GetById(detailRequest.City.Id);
+            if (city is null)
+                throw new InvalidOperationException("City is required for each tour detail.");
+
             var hotel = detailRequest.Hotel != null
-                ? await _unitOfWork.HotelRepository.GetByIdAsync(detailRequest.Hotel.Id)
+                ? _unitOfWork.HotelRepository.GetById(detailRequest.Hotel.Id)
                 : null;
 
-            tourBuilder.AddDetail(
-                detailRequest.Days,
-                detailRequest.Sequence,
-                city!,
-                hotel
-            );
+            tour.TourDetails.Add(new TourDetails
+            {
+                Days = detailRequest.Days,
+                Sequence = detailRequest.Sequence,
+                City = city,
+                Hotel = hotel,
+                Tour = tour
+            });
         }
+    }
 
-        return tourBuilder.Build();
-    }*/
 }

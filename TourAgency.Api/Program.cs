@@ -1,13 +1,14 @@
-using Microsoft.EntityFrameworkCore;
-using TourAgency.Repositories.Database;
+using TourAgency.Repositories.DI;
+using TourAgency.Services.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.AddDbContext<TourAgencyDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddTourAgencyRepositories(
+    builder.Configuration.GetConnectionString("DefaultConnection")!);
+builder.Services.AddTourAgencyServices();
 
 var app = builder.Build();
 

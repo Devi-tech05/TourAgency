@@ -10,7 +10,7 @@ namespace TourAgency.Services;
 
 public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administrator>(unitOfWork.AdministratorRepository), IAdministratorService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public TravelAgent AddAgent(CreateTravelAgentRequest request)
     {
