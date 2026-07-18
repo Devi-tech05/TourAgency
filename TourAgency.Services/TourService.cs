@@ -21,15 +21,19 @@ public class TourService : BaseService<Tour>, ITourService
         if (string.IsNullOrWhiteSpace(destination))
             throw new ArgumentException("Destination cannot be null or empty.", nameof(destination));
 
-        var query = 
-            from tour in _unitOfWork.TourRepository.Quary(t => t.IsActive)
-            where tour.StartDate >= startDate
-                && tour.EndDate <= endDate
-                && tour.TourDetails.Any(td => td.City.Name.Contains(destination)
-                                        || td.City.Country.Name.Contains(destination))
-            select tour;
+        var tours = _unitOfWork.TourRepository.Quary(t => t.IsActive);
 
-        return [.. query];
+        if (startDate != null)
+            tours = tours.Where(t => t.StartDate >= startDate);
+
+        if (endDate != null)
+            tours = tours.Where(t => t.EndDate <= endDate);
+
+        tours = tours.Where(t => t.TourDetails.Any(td =>
+            td.City.Name.Contains(destination)
+            || td.City.Country.Name.Contains(destination)));
+
+        return [.. tours];
     }
 
     public async Task<IEnumerable<Tour>> SearchToursAsync(string destination, DateTime? startDate, DateTime? endDate)
@@ -37,15 +41,19 @@ public class TourService : BaseService<Tour>, ITourService
         if (string.IsNullOrWhiteSpace(destination))
             throw new ArgumentException("Destination cannot be null or empty.", nameof(destination));
 
-        var query =
-            from tour in  await _unitOfWork.TourRepository.QuaryAsync(t => t.IsActive)
-            where tour.StartDate >= startDate
-                && tour.EndDate <= endDate
-                && tour.TourDetails.Any(td => td.City.Name.Contains(destination)
-                                        || td.City.Country.Name.Contains(destination))
-            select tour;
+        var tours = await _unitOfWork.TourRepository.QuaryAsync(t => t.IsActive);
 
-        return [.. query];
+        if (startDate != null)
+            tours = tours.Where(t => t.StartDate >= startDate);
+
+        if (endDate != null)
+            tours = tours.Where(t => t.EndDate <= endDate);
+
+        tours = tours.Where(t => t.TourDetails.Any(td =>
+            td.City.Name.Contains(destination)
+            || td.City.Country.Name.Contains(destination)));
+
+        return [.. tours];
     }
 
     public IEnumerable<TourDetails> GetTourDetails(int id)
@@ -77,8 +85,8 @@ public class TourService : BaseService<Tour>, ITourService
         if (touristId <= 0)
             throw new ArgumentException("Tourist ID must be greater than zero.", nameof(touristId));
 
-        var exitingTourHistory = _unitOfWork.TouristTourLogRepository.GetById(touristId);
-        if (exitingTourHistory is null)
+        var touristExists = _unitOfWork.TouristRepository.GetById(touristId) is not null;
+        if (!touristExists)
             throw new InvalidOperationException($"Tourist with id {touristId} was not found.");
 
         return [.. _unitOfWork.TouristTourLogRepository.Quary(tl => tl.TouristId == touristId)];
@@ -89,8 +97,8 @@ public class TourService : BaseService<Tour>, ITourService
         if (touristId <= 0)
             throw new ArgumentException("Tourist ID must be greater than zero.", nameof(touristId));
         
-        var exitingTourHistory = await _unitOfWork.TouristTourLogRepository.GetByIdAsync(touristId);
-        if (exitingTourHistory is null)
+        var touristExists = await _unitOfWork.TouristRepository.GetByIdAsync(touristId) is not null;
+        if (!touristExists)
             throw new InvalidOperationException($"Tourist with id {touristId} was not found.");
 
         return [.. await _unitOfWork.TouristTourLogRepository.QuaryAsync(tl => tl.TouristId == touristId)];
@@ -106,6 +114,9 @@ public class TourService : BaseService<Tour>, ITourService
 
         MapRequestToTour(request, tour);
         Validate(tour);
+
+        _unitOfWork.TourRepository.Add(tour);
+        _unitOfWork.SaveChanges();
         return tour;
     }
 
@@ -119,6 +130,9 @@ public class TourService : BaseService<Tour>, ITourService
 
         MapRequestToTour(request, tour);
         Validate(tour);
+
+        _unitOfWork.TourRepository.Update(tour);
+        _unitOfWork.SaveChanges();
         return tour;
     }
 
