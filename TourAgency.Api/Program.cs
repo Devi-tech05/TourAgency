@@ -1,6 +1,10 @@
+using System.Text;
 using TourAgency.Api.OpenApi;
-using TourAgency.Repositories.DI;
 using TourAgency.Services.DI;
+using TourAgency.Repositories.DI;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using TourAgency.Api.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +20,25 @@ builder.Services.AddOpenApi(options =>
     options.AddSchemaTransformer<UserRegisterRequestExampleTransformer>();
 });
 
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var signingKey = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(signingKey)
+    };
+});
+
+builder.Services.AddSingleton<JwtTokenGenerator>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -29,6 +52,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TourAgency.Api.Authentication;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Users;
 
@@ -9,10 +10,12 @@ namespace TourAgency.Api.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly JwtTokenGenerator _tokenGenerator;
 
-        public AuthController(IUserService userService)
+        public AuthController(IUserService userService, JwtTokenGenerator tokenGenerator)
         {
             _userService = userService;
+            _tokenGenerator = tokenGenerator;
         }
 
         [HttpPost("register")]
@@ -21,6 +24,19 @@ namespace TourAgency.Api.Controllers
             var userId = await _userService.RegisterAsync(request);
 
             return Ok(new { userId });
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(UserLoginRequest request)
+        {
+            var user = await _userService.AuthenticateAsync(request);
+            if (user == null)
+                return Unauthorized();
+
+            var role = await _userService.GetRoleAsync(user.Id);
+            var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role);
+
+            return Ok(new { token });
         }
     }
 }

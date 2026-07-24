@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Users;
@@ -21,6 +22,19 @@ public class UserService : BaseService<User>, IUserService
         : base(unitOfWork.UserRepository)
     {
         _unitOfWork = unitOfWork;
+    }
+
+    public async Task<Role> GetRoleAsync(int userId)
+    {
+        var employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(userId);
+        if (employee is not null)
+            return employee.Role;
+
+        var tourist = await _unitOfWork.TouristRepository.GetByIdAsync(userId);
+        if (tourist is not null)
+            return Role.Tourist;
+
+        throw new InvalidOperationException($"User with ID '{userId}' does not have an associated role.");
     }
 
     public async Task<int> RegisterAsync(UserRegisterRequest request)
