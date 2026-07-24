@@ -38,9 +38,12 @@ namespace TourAgency.Repositories.Database.Configurations
 
             builder.ConfigureSystemColumns(t => t.SystemColumns);
 
-            builder.HasOne<User>()
+            builder.Property(t => t.Id)
+                .ValueGeneratedNever();
+
+            builder.HasOne(t => t.User)
                 .WithOne()
-                .HasForeignKey<Tourist>("UserId")
+                .HasForeignKey<Tourist>(t => t.Id)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

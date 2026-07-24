@@ -2,6 +2,7 @@ namespace TourAgency.Services.Models.Requests.Users
 {
     public record UserPasswordRequest
     {
-        public required byte[] PasswordHash { get; init; } // Todo: ეს აქ როგორ მოხდება?
+        // Plain-text password coming from the client. Hashing happens in the service, never here.
+        public required string Password { get; init; }
     }
 }
