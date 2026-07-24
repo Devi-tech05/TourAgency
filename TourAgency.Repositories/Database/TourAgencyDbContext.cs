@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TourAgency.Entities;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Logs;
 
 namespace TourAgency.Repositories.Database;

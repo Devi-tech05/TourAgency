@@ -1,6 +1,7 @@
-﻿namespace TourAgency.Services.Interfaces.Repositories;
+using TourAgency.Entities;
 
-public interface ICountryRepository
+namespace TourAgency.Services.Interfaces.Repositories;
+
+public interface ICountryRepository : IBaseRepository<Country>
 {
-
 }

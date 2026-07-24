@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Bridges\" />
+    <Compile Remove="Bridges\**" />
+    <EmbeddedResource Remove="Bridges\**" />
+    <None Remove="Bridges\**" />
   </ItemGroup>
 
 </Project>

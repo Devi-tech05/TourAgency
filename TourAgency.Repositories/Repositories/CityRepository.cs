@@ -5,7 +5,8 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-public sealed class CityRepository : BaseRepository<City>, ICityRepository
+//Todo: Make all Repositories Internal
+internal sealed class CityRepository : BaseRepository<City>, ICityRepository
 {
     public CityRepository(TourAgencyDbContext context) : base(context) { }
 }

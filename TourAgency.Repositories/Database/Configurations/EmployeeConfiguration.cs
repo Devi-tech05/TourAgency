@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TourAgency.Entities;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Entities.Employee;
 
 namespace TourAgency.Repositories.Database.Configurations
 {
@@ -38,9 +39,12 @@ namespace TourAgency.Repositories.Database.Configurations
 
             builder.ConfigureSystemColumns(e => e.SystemColumns);
 
-            builder.HasOne<User>()
+            builder.Property(e => e.Id)
+                .ValueGeneratedNever();
+
+            builder.HasOne(e => e.User)
                 .WithOne()
-                .HasForeignKey<Employee>("UserId")
+                .HasForeignKey<Employee>(e => e.Id)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }
