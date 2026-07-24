@@ -57,6 +57,7 @@ namespace TourAgency.Repositories.Migrations
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
@@ -110,30 +111,26 @@ namespace TourAgency.Repositories.Migrations
                 name: "Employees",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Gender = table.Column<string>(type: "nvarchar(1)", nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
-                    UserId = table.Column<int>(type: "int", nullable: true),
                     Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Department = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Specialty = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Employees", x => x.Id);
                     table.CheckConstraint("CK_PersonalInfo_Gender", "[Gender] IN ('M', 'F')");
                     table.ForeignKey(
-                        name: "FK_Employees_Users_UserId",
-                        column: x => x.UserId,
+                        name: "FK_Employees_Users_Id",
+                        column: x => x.Id,
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -143,13 +140,11 @@ namespace TourAgency.Repositories.Migrations
                 name: "Tourists",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<int>(type: "int", nullable: false),
                     PersonalId = table.Column<string>(type: "nvarchar(11)", maxLength: 11, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     DoB = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UserId = table.Column<int>(type: "int", nullable: true),
                     Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
@@ -161,8 +156,8 @@ namespace TourAgency.Repositories.Migrations
                 {
                     table.PrimaryKey("PK_Tourists", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Tourists_Users_UserId",
-                        column: x => x.UserId,
+                        name: "FK_Tourists_Users_Id",
+                        column: x => x.Id,
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -195,37 +190,37 @@ namespace TourAgency.Repositories.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Orders",
+                name: "Administrators",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrderDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    TouristId = table.Column<int>(type: "int", nullable: false),
-                    TravelAgentId = table.Column<int>(type: "int", nullable: false),
-                    TourId = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Department = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Orders", x => x.Id);
+                    table.PrimaryKey("PK_Administrators", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Orders_Employees_TravelAgentId",
-                        column: x => x.TravelAgentId,
+                        name: "FK_Administrators_Employees_Id",
+                        column: x => x.Id,
                         principalTable: "Employees",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TravelAgents",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    Specialty = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TravelAgents", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Orders_Tourists_TouristId",
-                        column: x => x.TouristId,
-                        principalTable: "Tourists",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Orders_Tours_TourId",
-                        column: x => x.TourId,
-                        principalTable: "Tours",
+                        name: "FK_TravelAgents_Employees_Id",
+                        column: x => x.Id,
+                        principalTable: "Employees",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -318,23 +313,39 @@ namespace TourAgency.Repositories.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrderDetail",
+                name: "Orders",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TourPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TourOrderId = table.Column<int>(type: "int", nullable: false)
+                    OrderDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    TouristId = table.Column<int>(type: "int", nullable: false),
+                    TravelAgentId = table.Column<int>(type: "int", nullable: false),
+                    TourId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OrderDetail", x => x.Id);
+                    table.PrimaryKey("PK_Orders", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_OrderDetail_Orders_TourOrderId",
-                        column: x => x.TourOrderId,
-                        principalTable: "Orders",
+                        name: "FK_Orders_Tourists_TouristId",
+                        column: x => x.TouristId,
+                        principalTable: "Tourists",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Orders_Tours_TourId",
+                        column: x => x.TourId,
+                        principalTable: "Tours",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Orders_TravelAgents_TravelAgentId",
+                        column: x => x.TravelAgentId,
+                        principalTable: "TravelAgents",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -353,13 +364,6 @@ namespace TourAgency.Repositories.Migrations
                 table: "Countries",
                 column: "Name",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Employees_UserId",
-                table: "Employees",
-                column: "UserId",
-                unique: true,
-                filter: "[UserId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Hotels_CityId",
@@ -382,11 +386,6 @@ namespace TourAgency.Repositories.Migrations
                 name: "IX_HotelServiceLinks_ServicesId",
                 table: "HotelServiceLinks",
                 column: "ServicesId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrderDetail_TourOrderId",
-                table: "OrderDetail",
-                column: "TourOrderId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Orders_TourId",
@@ -425,13 +424,6 @@ namespace TourAgency.Repositories.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tourists_UserId",
-                table: "Tourists",
-                column: "UserId",
-                unique: true,
-                filter: "[UserId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_TouristTourLogs_TourId",
                 table: "TouristTourLogs",
                 column: "TourId");
@@ -458,10 +450,13 @@ namespace TourAgency.Repositories.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Administrators");
+
+            migrationBuilder.DropTable(
                 name: "HotelServiceLinks");
 
             migrationBuilder.DropTable(
-                name: "OrderDetail");
+                name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "TourDetails");
@@ -473,19 +468,19 @@ namespace TourAgency.Repositories.Migrations
                 name: "HotelService");
 
             migrationBuilder.DropTable(
-                name: "Orders");
+                name: "TravelAgents");
 
             migrationBuilder.DropTable(
                 name: "Hotels");
-
-            migrationBuilder.DropTable(
-                name: "Employees");
 
             migrationBuilder.DropTable(
                 name: "Tourists");
 
             migrationBuilder.DropTable(
                 name: "Tours");
+
+            migrationBuilder.DropTable(
+                name: "Employees");
 
             migrationBuilder.DropTable(
                 name: "Cities");

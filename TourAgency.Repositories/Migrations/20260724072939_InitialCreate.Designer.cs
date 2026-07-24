@@ -13,8 +13,8 @@ using TourAgency.Repositories.Database;
 namespace TourAgency.Repositories.Migrations
 {
     [DbContext(typeof(TourAgencyDbContext))]
-    [Migration("20260623130300_SeparateEmployeeTables")]
-    partial class SeparateEmployeeTables
+    [Migration("20260724072939_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -139,13 +139,10 @@ namespace TourAgency.Repositories.Migrations
                     b.ToTable("Countries");
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Entities.Employee", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.Employee", b =>
                 {
                     b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -161,13 +158,13 @@ namespace TourAgency.Repositories.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Contact", "TourAgency.Entities.Entities.Employee.Contact#ContactInfo", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Contact", "TourAgency.Entities.Entities.Employee.Employee.Contact#ContactInfo", b1 =>
                         {
                             b1.IsRequired();
 
@@ -188,7 +185,7 @@ namespace TourAgency.Repositories.Migrations
                                 .HasColumnName("Phone");
                         });
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "SystemColumns", "TourAgency.Entities.Entities.Employee.SystemColumns#SystemColumns", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "SystemColumns", "TourAgency.Entities.Entities.Employee.Employee.SystemColumns#SystemColumns", b1 =>
                         {
                             b1.IsRequired();
 
@@ -210,10 +207,6 @@ namespace TourAgency.Repositories.Migrations
                         });
 
                     b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique()
-                        .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Employees", null, t =>
                         {
@@ -379,6 +372,11 @@ namespace TourAgency.Repositories.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -456,10 +454,7 @@ namespace TourAgency.Repositories.Migrations
             modelBuilder.Entity("TourAgency.Entities.Entities.Tourist", b =>
                 {
                     b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("DoB")
                         .HasColumnType("datetime2");
@@ -478,9 +473,6 @@ namespace TourAgency.Repositories.Migrations
                         .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Contact", "TourAgency.Entities.Entities.Tourist.Contact#ContactInfo", b1 =>
                         {
@@ -528,10 +520,6 @@ namespace TourAgency.Repositories.Migrations
 
                     b.HasIndex("PersonalId")
                         .IsUnique();
-
-                    b.HasIndex("UserId")
-                        .IsUnique()
-                        .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Tourists");
                 });
@@ -611,9 +599,9 @@ namespace TourAgency.Repositories.Migrations
                     b.ToTable("TouristTourLogs");
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Administrator", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.Administrator", b =>
                 {
-                    b.HasBaseType("TourAgency.Entities.Entities.Employee");
+                    b.HasBaseType("TourAgency.Entities.Entities.Employee.Employee");
 
                     b.Property<string>("Department")
                         .IsRequired()
@@ -626,9 +614,9 @@ namespace TourAgency.Repositories.Migrations
                         });
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Entities.TravelAgent", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.TravelAgent", b =>
                 {
-                    b.HasBaseType("TourAgency.Entities.Entities.Employee");
+                    b.HasBaseType("TourAgency.Entities.Entities.Employee.Employee");
 
                     b.Property<string>("Specialty")
                         .IsRequired()
@@ -667,12 +655,15 @@ namespace TourAgency.Repositories.Migrations
                     b.Navigation("Country");
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Entities.Employee", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.Employee", b =>
                 {
-                    b.HasOne("TourAgency.Entities.Entities.User", null)
+                    b.HasOne("TourAgency.Entities.Entities.User", "User")
                         .WithOne()
-                        .HasForeignKey("TourAgency.Entities.Entities.Employee", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("TourAgency.Entities.Entities.Employee.Employee", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Entities.Hotel", b =>
@@ -700,7 +691,7 @@ namespace TourAgency.Repositories.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TourAgency.Entities.Entities.TravelAgent", "TravelAgent")
+                    b.HasOne("TourAgency.Entities.Entities.Employee.TravelAgent", "TravelAgent")
                         .WithMany("Orders")
                         .HasForeignKey("TravelAgentId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -741,10 +732,13 @@ namespace TourAgency.Repositories.Migrations
 
             modelBuilder.Entity("TourAgency.Entities.Entities.Tourist", b =>
                 {
-                    b.HasOne("TourAgency.Entities.Entities.User", null)
+                    b.HasOne("TourAgency.Entities.Entities.User", "User")
                         .WithOne()
-                        .HasForeignKey("TourAgency.Entities.Entities.Tourist", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("TourAgency.Entities.Entities.Tourist", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Logs.TouristTourLog", b =>
@@ -766,20 +760,20 @@ namespace TourAgency.Repositories.Migrations
                     b.Navigation("Tourist");
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Administrator", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.Administrator", b =>
                 {
-                    b.HasOne("TourAgency.Entities.Entities.Employee", null)
+                    b.HasOne("TourAgency.Entities.Entities.Employee.Employee", null)
                         .WithOne()
-                        .HasForeignKey("TourAgency.Entities.Administrator", "Id")
+                        .HasForeignKey("TourAgency.Entities.Entities.Employee.Administrator", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Entities.TravelAgent", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.TravelAgent", b =>
                 {
-                    b.HasOne("TourAgency.Entities.Entities.Employee", null)
+                    b.HasOne("TourAgency.Entities.Entities.Employee.Employee", null)
                         .WithOne()
-                        .HasForeignKey("TourAgency.Entities.Entities.TravelAgent", "Id")
+                        .HasForeignKey("TourAgency.Entities.Entities.Employee.TravelAgent", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -808,7 +802,7 @@ namespace TourAgency.Repositories.Migrations
                     b.Navigation("TourLogs");
                 });
 
-            modelBuilder.Entity("TourAgency.Entities.Entities.TravelAgent", b =>
+            modelBuilder.Entity("TourAgency.Entities.Entities.Employee.TravelAgent", b =>
                 {
                     b.Navigation("Orders");
                 });

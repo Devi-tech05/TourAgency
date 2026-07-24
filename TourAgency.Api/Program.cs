@@ -1,3 +1,4 @@
+using TourAgency.Api.OpenApi;
 using TourAgency.Repositories.DI;
 using TourAgency.Services.DI;
 
@@ -9,6 +10,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddTourAgencyRepositories(
     builder.Configuration.GetConnectionString("DefaultConnection")!);
 builder.Services.AddTourAgencyServices();
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddSchemaTransformer<UserRegisterRequestExampleTransformer>();
+});
 
 var app = builder.Build();
 
