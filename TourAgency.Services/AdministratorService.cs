@@ -19,7 +19,7 @@ public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administ
             FirstName = request.FirstName,
             LastName = request.LastName,
             Contact = new ContactInfo { Email = request.Email },
-            Role = request.Role
+            Role = Role.TravelAgent
         };
 
         _unitOfWork.TravelAgentRepository.Add(agent);
