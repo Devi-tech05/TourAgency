@@ -6,14 +6,9 @@ using TourAgency.Entities.Enums;
 
 namespace TourAgency.Api.Authentication
 {
-    public sealed class JwtTokenGenerator
+    public sealed class JwtTokenGenerator(IConfiguration configuration)
     {
-        private readonly IConfiguration _configuration;
-
-        public JwtTokenGenerator(IConfiguration configuration)
-        {
-            _configuration = configuration;
-        }
+        private readonly IConfiguration _configuration = configuration;
 
         public string GenerateToken(string userId, string username, Role role)
         {

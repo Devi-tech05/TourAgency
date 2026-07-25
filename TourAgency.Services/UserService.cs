@@ -1,9 +1,11 @@
 using System.Security.Cryptography;
 using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
+using TourAgency.Services.Models.Requests.Employees;
 using TourAgency.Services.Models.Requests.Users;
 using TourAgency.Services.RootServices;
 
@@ -68,6 +70,44 @@ public class UserService : BaseService<User>, IUserService
 
         await _unitOfWork.UserRepository.AddAsync(user);
         await _unitOfWork.TouristRepository.AddAsync(tourist);
+        await _unitOfWork.SaveChangesAsync();
+
+        return user.Id;
+    }
+
+    public async Task<int> RegisterTravelAgentAsync(CreateTravelAgentRequest request)
+    {
+        var existing = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
+        if (existing.Any())
+            throw new InvalidOperationException($"Username '{request.Username}' is already taken.");
+
+        var user = new User
+        {
+            Username = request.Username,
+            PasswordHash = HashPassword(request.Password),
+            SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
+        };
+
+        var employee = new TravelAgent
+        {
+            User = user,
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            Gender = request.Gender,
+            Specialty = request.Specialty,
+            Role = Role.TravelAgent,
+            Status = EmployeeStatus.Active,
+            Contact = new ContactInfo
+            {
+                Email = request.Email,
+                Phone = request.Phone,
+                Address = request.Address
+            },
+            SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
+        };
+
+        await _unitOfWork.UserRepository.AddAsync(user);
+        await _unitOfWork.EmployeeRepository.AddAsync(employee);
         await _unitOfWork.SaveChangesAsync();
 
         return user.Id;
