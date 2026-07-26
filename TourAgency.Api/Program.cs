@@ -19,6 +19,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddSchemaTransformer<UserRegisterRequestExampleTransformer>();
     options.AddSchemaTransformer<UserLoginRequestExampleTransormer>();
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");

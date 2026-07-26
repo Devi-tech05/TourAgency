@@ -197,5 +197,4 @@ public class TourService : BaseService<Tour>, ITourService
             });
         }
     }
-
 }

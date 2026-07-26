@@ -1,7 +1,17 @@
 using TourAgency.Entities.Entities;
+using TourAgency.Entities.Logs;
+using TourAgency.Services.Models.Requests.Tours;
 
 namespace TourAgency.Services.Interfaces.Services;
 
 public interface ITourService : IBaseService<Tour>
 {
+    Tour CreateTour(CreateTourRequest request);
+    Tour ChangeTour(ChangeTourRequest request);
+    void ActivateTour(int id);
+    void DeactivateTour(int id);
+    IEnumerable<Tour> SearchTours(string destination, DateTime? startDate, DateTime? endDate);
+    Task<IEnumerable<Tour>> SearchToursAsync(string destination, DateTime? startDate, DateTime? endDate);
+    IEnumerable<TourDetails> GetTourDetails(int id);
+    Task<IEnumerable<TourDetails>> GetTourDetailsAsync(int id);
 }
