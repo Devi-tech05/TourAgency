@@ -1,0 +1,71 @@
+@page "/register"
+@inject TourAgency.Client.Generated.TourAgencyApiClient Api
+
+<h3>Register</h3>
+
+<div>
+    <input @bind="firstName" placeholder="First name" />
+</div>
+<div>
+    <input @bind="lastName" placeholder="Last name" />
+</div>
+<div>
+    <input @bind="personalId" placeholder="Personal ID" />
+</div>
+<div>
+    <input @bind="email" placeholder="Email" />
+</div>
+<div>
+    <input @bind="phone" placeholder="Phone (optional)" />
+</div>
+<div>
+    <input @bind="address" placeholder="Address (optional)" />
+</div>
+<div>
+    <input @bind="username" placeholder="Username" />
+</div>
+<div>
+    <input @bind="password" type="password" placeholder="Password" />
+</div>
+<button @onclick="HandleRegister">Register</button>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p>@message</p>
+}
+
+@code {
+    private string firstName = "";
+    private string lastName = "";
+    private string personalId = "";
+    private string email = "";
+    private string phone = "";
+    private string address = "";
+    private string username = "";
+    private string password = "";
+    private string? message;
+
+    private async Task HandleRegister()
+    {
+        try
+        {
+            await Api.RegisterAsync(new TourAgency.Client.Generated.UserRegisterRequest
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                PersonalId = personalId,
+                Email = email,
+                Phone = phone,
+                Address = address,
+                Username = username,
+                Password = password
+            });
+
+            message = "Registered successfully. You can log in now.";
+        }
+        catch (Exception ex)
+        {
+            message = $"Registration failed: {ex.Message}";
+        }
+    }
+}

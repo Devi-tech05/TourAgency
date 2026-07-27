@@ -1,0 +1,12 @@
+﻿@page "/admin"
+@inject TourAgency.Client.Generated.TourAgencyApiClient Api
+@inject TourAgency.Client.Services.AuthState Auth
+
+@if (!Auth.IsLoggedIn)
+{
+    <p>You must be logged in as an Administrator to view this page.</p>
+}
+else
+{
+    <h1>Hello, Admin!</h1>
+}
