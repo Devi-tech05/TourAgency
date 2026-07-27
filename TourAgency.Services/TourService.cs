@@ -1,3 +1,4 @@
+using TourAgency.Entities.ComplexTypes;
 using TourAgency.Entities.Entities;
 using TourAgency.Entities.Logs;
 using TourAgency.Services.Interfaces.Repositories;
@@ -109,7 +110,8 @@ public class TourService : BaseService<Tour>, ITourService
         var tour = new Tour
         {
             TourDetails = new List<TourDetails>(),
-            Orders = new List<Order>()
+            Orders = new List<Order>(),
+            SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
         };
 
         MapRequestToTour(request, tour);
@@ -179,12 +181,12 @@ public class TourService : BaseService<Tour>, ITourService
 
         foreach (var detailRequest in request.Details)
         {
-            var city = _unitOfWork.CityRepository.GetById(detailRequest.City.Id);
+            var city = _unitOfWork.CityRepository.GetById(detailRequest.CityId);
             if (city is null)
                 throw new InvalidOperationException("City is required for each tour detail.");
 
-            var hotel = detailRequest.Hotel != null
-                ? _unitOfWork.HotelRepository.GetById(detailRequest.Hotel.Id)
+            var hotel = detailRequest.HotelId is int hotelId
+                ? _unitOfWork.HotelRepository.GetById(hotelId)
                 : null;
 
             tour.TourDetails.Add(new TourDetails

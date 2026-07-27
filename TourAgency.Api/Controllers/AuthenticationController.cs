@@ -7,12 +7,12 @@ namespace TourAgency.Api.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    public class AuthController : ControllerBase
+    public class AuthenticationController : ControllerBase
     {
         private readonly IUserService _userService;
         private readonly JwtTokenGenerator _tokenGenerator;
 
-        public AuthController(IUserService userService, JwtTokenGenerator tokenGenerator)
+        public AuthenticationController(IUserService userService, JwtTokenGenerator tokenGenerator)
         {
             _userService = userService;
             _tokenGenerator = tokenGenerator;

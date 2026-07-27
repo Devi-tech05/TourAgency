@@ -6,11 +6,11 @@ namespace TourAgency.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TourController : ControllerBase
+    public class ToursController : ControllerBase
     {
         private readonly ITourService _tourService;
 
-        public TourController(ITourService tourService)
+        public ToursController(ITourService tourService)
         {
             _tourService = tourService;
         }

@@ -1,6 +1,3 @@
-using TourAgency.Entities;
-using TourAgency.Entities.Entities;
-
 namespace TourAgency.Services.Models.Requests.Tours;
 
 public record CreateTourRequest
@@ -19,6 +16,6 @@ public record CreateTourDetailRequest
 {
     public int Days { get; init; }
     public int Sequence { get; init; }
-    public City City { get; init; } = null!;
-    public Hotel? Hotel { get; init; }
+    public required int CityId { get; init; }
+    public int? HotelId { get; init; }
 }
