@@ -1,0 +1,22 @@
+﻿@page "/login"
+@inject TourAgency.Client.Generated.TourAgencyApiClient Api
+
+<h3>Log in</h3>
+
+<input @bind="username" placeholder="Username" />
+<input @bind="password" type="password" placeholder="Password" />
+<button @onclick="HandleLogin">Log in</button>
+
+@code {
+    private string username = "";
+    private string password = "";
+
+    private async Task HandleLogin()
+    {
+        await Api.LoginAsync(new TourAgency.Client.Generated.UserLoginRequest
+        {
+            Username = username,
+            Password = password
+        });
+    }
+}

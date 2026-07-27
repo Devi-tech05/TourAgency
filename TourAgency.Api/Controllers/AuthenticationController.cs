@@ -2,6 +2,7 @@
 using TourAgency.Api.Authentication;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Users;
+using TourAgency.Services.Models.Responses.Users;
 
 namespace TourAgency.Api.Controllers
 {
@@ -19,15 +20,15 @@ namespace TourAgency.Api.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register(UserRegisterRequest request)
+        public async Task<ActionResult<UserIdResponse>> Register(UserRegisterRequest request)
         {
             var userId = await _userService.RegisterAsync(request);
 
-            return Ok(new { userId });
+            return Ok(new UserIdResponse { UserId = userId });
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(UserLoginRequest request)
+        public async Task<ActionResult<LoginResponse>> Login(UserLoginRequest request)
         {
             var user = await _userService.AuthenticateAsync(request);
             if (user == null)
@@ -36,7 +37,7 @@ namespace TourAgency.Api.Controllers
             var role = await _userService.GetRoleAsync(user.Id);
             var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role);
 
-            return Ok(new { token });
+            return Ok(new LoginResponse { Token = token });
         }
     }
 }

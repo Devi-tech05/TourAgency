@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Tours;
+using TourAgency.Services.Models.Responses.Tours;
 
 namespace TourAgency.Api.Controllers
 {
@@ -16,11 +17,11 @@ namespace TourAgency.Api.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateTour(CreateTourRequest request)
+        public ActionResult<TourResponse> CreateTour(CreateTourRequest request)
         {
             var tour = _tourService.CreateTour(request);
 
-            return Ok(new { tour.Id, tour.Code, tour.Title });
+            return Ok(new TourResponse { Id = tour.Id, Code = tour.Code, Title = tour.Title });
         }
     }
 }
