@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Tours;
 using TourAgency.Services.Models.Responses.Tours;
@@ -7,6 +8,7 @@ namespace TourAgency.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Administrator,TravelAgent")]
     public class ToursController : ControllerBase
     {
         private readonly ITourService _tourService;

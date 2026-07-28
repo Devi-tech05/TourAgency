@@ -59,8 +59,7 @@ namespace TourAgency.Services.Tests
             EmployeeId = 2,
             TourId = 3,
             StartDate = new DateTime(2026, 08, 01, 0, 0, 0, DateTimeKind.Utc),
-            EndDate = new DateTime(2026, 08, 10, 0, 0, 0, DateTimeKind.Utc),
-            TotalPrice = 1500m
+            EndDate = new DateTime(2026, 08, 10, 0, 0, 0, DateTimeKind.Utc)
         };
 
         [Test]
@@ -84,12 +83,11 @@ namespace TourAgency.Services.Tests
         }
 
         [Test]
-        public void OrderTour_ValidRequest_MapsTotalPriceFromRequest()
+        public void OrderTour_ValidRequest_TakesTotalPriceFromTour()
         {
-            SetupRepositories();
-            var request = ValidRequest() with { TotalPrice = 2750.50m };
+            SetupRepositories(tour: new Tour { Id = 3, Price = 2750.50m });
 
-            var result = _sut.OrderTour(request);
+            var result = _sut.OrderTour(ValidRequest());
 
             Assert.That(result.TotalPrice, Is.EqualTo(2750.50m));
         }

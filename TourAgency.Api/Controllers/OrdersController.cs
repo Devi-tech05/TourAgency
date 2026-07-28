@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Orders;
@@ -7,6 +8,7 @@ namespace TourAgency.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public sealed class OrdersController : ControllerBase
 {
     private readonly IOrderService _orderService;

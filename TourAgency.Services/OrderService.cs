@@ -31,7 +31,7 @@ public class OrderService : BaseService<Order>, IOrderService
         var newOrder = new Order
         {
             OrderDate = DateTime.UtcNow,
-            TotalPrice = order.TotalPrice,
+            TotalPrice = tour.Price,
             Status = OrderStatus.Pending,
             Tourist = tourist,
             TravelAgent = travelAgent,
