@@ -828,6 +828,9 @@ namespace TourAgency.Client.Generated
         [System.Text.Json.Serialization.JsonPropertyName("token")]
         public string Token { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
+        public string Role { get; set; }
+
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]

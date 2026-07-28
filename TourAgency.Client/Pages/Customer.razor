@@ -1,0 +1,11 @@
+@page "/customer"
+@inject TourAgency.Client.Services.AuthState Auth
+
+@if (!Auth.IsLoggedIn)
+{
+    <p>You must be logged in to view this page.</p>
+}
+else
+{
+    <h1>Hello, @Auth.Username!</h1>
+}

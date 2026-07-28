@@ -3,16 +3,24 @@
 @inject TourAgency.Client.Services.AuthState Auth
 @inject NavigationManager Navigation
 
-<h3>Log in</h3>
+<div class="card p-4 shadow-sm" style="max-width: 400px; margin: 60px auto;">
+    <h3 class="mb-3">Log in</h3>
 
-<input @bind="username" placeholder="Username" />
-<input @bind="password" type="password" placeholder="Password" />
-<button @onclick="HandleLogin">Log in</button>
+    <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input class="form-control" @bind="username" placeholder="Username" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" @bind="password" type="password" placeholder="Password" />
+    </div>
+    <button class="btn btn-primary w-100" @onclick="HandleLogin">Log in</button>
 
-@if (!string.IsNullOrEmpty(message))
-{
-    <p>@message</p>
-}
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p class="mt-3 mb-0">@message</p>
+    }
+</div>
 
 @code {
     private string username = "";
@@ -29,9 +37,15 @@
                 Password = password
             });
 
-            Auth.SetToken(result.Token);
+            Auth.SetSession(result.Token, username);
 			message = "Logged in successfully.";
-			Navigation.NavigateTo("/admin");
+
+			Navigation.NavigateTo(result.Role switch
+			{
+				"Administrator" => "/admin",
+                "TravelAgent" => "/agent",
+				_ => "/customer"
+			});
         }
         catch (Exception ex)
         {
