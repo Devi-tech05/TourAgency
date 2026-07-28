@@ -6,15 +6,17 @@
 <div class="card p-4 shadow-sm" style="max-width: 400px; margin: 60px auto;">
     <h3 class="mb-3">Log in</h3>
 
-    <div class="mb-3">
-        <label class="form-label">Username</label>
-        <input class="form-control" @bind="username" placeholder="Username" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">Password</label>
-        <input class="form-control" @bind="password" type="password" placeholder="Password" />
-    </div>
-    <button class="btn btn-primary w-100" @onclick="HandleLogin">Log in</button>
+    <form @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input class="form-control" @bind="username" placeholder="Username" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input class="form-control" @bind="password" type="password" placeholder="Password" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Log in</button>
+    </form>
 
     @if (!string.IsNullOrEmpty(message))
     {
