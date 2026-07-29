@@ -37,7 +37,7 @@ namespace TourAgency.Api.Controllers
             var role = await _userService.GetRoleAsync(user.Id);
             var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role);
 
-            return Ok(new LoginResponse { Token = token, Role = role.ToString() });
+            return Ok(new LoginResponse { Id = user.Id, Token = token, Role = role.ToString() });
         }
     }
 }

@@ -903,6 +903,10 @@ namespace TourAgency.Client.Generated
     public partial class LoginResponse
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^-?(?:0|[1-9]\d*)$")]
+        public int Id { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("token")]
         public string Token { get; set; }
 
@@ -930,7 +934,7 @@ namespace TourAgency.Client.Generated
 
         [System.Text.Json.Serialization.JsonPropertyName("employeeId")]
         [System.ComponentModel.DataAnnotations.RegularExpression(@"^-?(?:0|[1-9]\d*)$")]
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("tourId")]
         [System.ComponentModel.DataAnnotations.RegularExpression(@"^-?(?:0|[1-9]\d*)$")]
@@ -1039,6 +1043,10 @@ namespace TourAgency.Client.Generated
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TourSummaryResponse
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^-?(?:0|[1-9]\d*)$")]
+        public int Id { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public string Title { get; set; }

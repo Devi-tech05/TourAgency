@@ -35,6 +35,7 @@ namespace TourAgency.Api.Controllers
 
             return Ok(tours.Select(t => new TourSummaryResponse
             {
+                Id = t.Id,
                 Title = t.Title,
                 Description = t.Description,
                 StartDate = t.StartDate,

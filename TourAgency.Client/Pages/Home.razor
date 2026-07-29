@@ -1,5 +1,6 @@
 ﻿@page "/"
 @inject TourAgency.Client.Generated.TourAgencyApiClient Api
+@inject TourAgency.Client.Services.AuthState Auth
 
 <PageTitle>ჩამომTravel</PageTitle>
 
@@ -47,8 +48,15 @@ else
         tours = await Api.ToursAllAsync();
     }
 
-	private async Task BookTour(int tourId)
-	{
-		await Api.BookTourAsync(tourId);
+    private async Task BookTour(TourAgency.Client.Generated.TourSummaryResponse tour)
+    {
+        var orderRequest = new TourAgency.Client.Generated.OrderRequest
+        {
+			TourId = tour.Id,
+            EmployeeId = null,
+			TouristId = Auth.
+        };
+
+		await Api.OrdersPOSTAsync();
 	}
 }

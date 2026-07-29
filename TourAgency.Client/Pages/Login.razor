@@ -39,7 +39,7 @@
                 Password = password
             });
 
-            Auth.SetSession(result.Token, username);
+            Auth.SetSession(result.Id, result.Token, username);
 			message = "Logged in successfully.";
 
 			Navigation.NavigateTo(result.Role switch
