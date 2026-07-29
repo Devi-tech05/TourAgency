@@ -25,5 +25,33 @@ namespace TourAgency.Api.Controllers
 
             return Ok(new TourResponse { Id = tour.Id, Code = tour.Code, Title = tour.Title });
         }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public ActionResult<IEnumerable<TourSummaryResponse>> GetActiveTours()
+        {
+            var tours = _tourService.GetActiveTours();
+
+
+            return Ok(tours.Select(t => new TourSummaryResponse
+            {
+                Title = t.Title,
+                Description = t.Description,
+                StartDate = t.StartDate,
+                EndDate = t.EndDate,
+                Price = t.Price,
+                Stops = t.TourDetails
+                    .OrderBy(td => td.Sequence)
+                    .Select(td => new TourStopResponse
+                    {
+                        Days = td.Days,
+                        Sequence = td.Sequence,
+                        CityName = td.City.Name,
+                        CountryName = td.City.Country.Name,
+                        HotelName = td.Hotel?.Name
+                    })
+                    .ToList()
+            }));
+        }
     }
 }

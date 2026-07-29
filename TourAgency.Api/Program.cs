@@ -17,8 +17,6 @@ builder.Services.AddTourAgencyServices();
 
 builder.Services.AddOpenApi(options =>
 {
-    options.AddSchemaTransformer<UserRegisterRequestExampleTransformer>();
-    options.AddSchemaTransformer<UserLoginRequestExampleTransormer>();
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 

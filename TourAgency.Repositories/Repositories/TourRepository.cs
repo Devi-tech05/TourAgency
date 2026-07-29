@@ -5,7 +5,16 @@ using TourAgency.Services.Interfaces.Repositories;
 
 namespace TourAgency.Repositories.Repositories;
 
-internal sealed class TourRepository : BaseRepository<Tour>, ITourRepository
+internal sealed class TourRepository(TourAgencyDbContext context) : BaseRepository<Tour>(context), ITourRepository
 {
-    public TourRepository(TourAgencyDbContext context) : base(context) { }
+    private readonly TourAgencyDbContext _context = context;
+
+    public IEnumerable<Tour> GetActiveToursWithDetails() =>
+        [.. _context.Tours
+        .Where(t => t.IsActive)
+        .Include(t => t.TourDetails)
+        .ThenInclude(td => td.City)
+        .ThenInclude(c => c.Country)
+        .Include(t => t.TourDetails)
+        .ThenInclude(td => td.Hotel)];
 }

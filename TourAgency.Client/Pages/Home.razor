@@ -1,14 +1,54 @@
 ﻿@page "/"
+@inject TourAgency.Client.Generated.TourAgencyApiClient Api
 
-<PageTitle>Home</PageTitle>
+<PageTitle>ჩამომTravel</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1 class="mx-auto py-3">Welcome to ჩამომTravel!</h1>
 
-<div class="card" style="width: 18rem;">
-	<img src="..." class="card-img-top" alt="...">
-	<div class="card-body">
-		<h5 class="card-title">Card title</h5>
-		<p class="card-text">Some quick example text to build on the card title and make up the bulk of the card’s content.</p>
-		<a href="#" class="btn btn-primary">Go somewhere</a>
-	</div>
-</div>
+@if (tours is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!tours.Any())
+{
+    <p>No tours available.</p>
+}
+else
+{
+	<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach (var tour in tours)
+        {
+            <div class="col">
+                <div class="card h-100">
+		            <div class="card-body d-flex flex-column">
+			            <h5 class="card-title">@tour.Title</h5>
+			            <p class="card-text">@tour.Description</p>
+			            <p class="card-text"><strong>@tour.Price ₾</strong></p>
+			            <ul class="list-unstyled small">
+				            @foreach (var stop in tour.Stops)
+                            {
+                                <li>@stop.CityName, @stop.CountryName @(stop.HotelName is not null ? $"— {stop.HotelName}" : "")</li>
+                            }
+			            </ul>
+                        <a href="#" class="btn btn-warning mt-auto align-self-center">Book now</a>
+		            </div>
+	            </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private System.Collections.Generic.ICollection<TourAgency.Client.Generated.TourSummaryResponse>? tours;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        tours = await Api.ToursAllAsync();
+    }
+
+	private async Task BookTour(int tourId)
+	{
+		await Api.BookTourAsync(tourId);
+	}
+}

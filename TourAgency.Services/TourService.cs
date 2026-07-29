@@ -109,6 +109,7 @@ public class TourService : BaseService<Tour>, ITourService
     {
         var tour = new Tour
         {
+            IsActive = true,
             TourDetails = new List<TourDetails>(),
             Orders = new List<Order>(),
             SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
@@ -199,4 +200,6 @@ public class TourService : BaseService<Tour>, ITourService
             });
         }
     }
+
+    public IEnumerable<Tour> GetActiveTours() => _unitOfWork.TourRepository.GetActiveToursWithDetails();
 }
