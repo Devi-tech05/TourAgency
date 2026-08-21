@@ -39,7 +39,7 @@ public class UserService : BaseService<User>, IUserService
         throw new InvalidOperationException($"User with ID '{userId}' does not have an associated role.");
     }
 
-    public async Task<int> RegisterAsync(UserRegisterRequest request)
+    public async Task<int> RegisterAsync(RegisterRequest request)
     {
         var existing = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
         if (existing.Any())
@@ -113,7 +113,7 @@ public class UserService : BaseService<User>, IUserService
         return user.Id;
     }
 
-    public async Task<User?> AuthenticateAsync(UserLoginRequest request)
+    public async Task<User?> AuthenticateAsync(LoginRequest request)
     {
         var matches = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
         var user = matches.FirstOrDefault();
@@ -124,7 +124,7 @@ public class UserService : BaseService<User>, IUserService
         return user;
     }
 
-    public async Task ChangePasswordAsync(int userId, UserPasswordRequest request)
+    public async Task ChangePasswordAsync(int userId, PasswordRequest request)
     {
         var user = await _unitOfWork.UserRepository.GetByIdAsync(userId)
                    ?? throw new KeyNotFoundException($"User '{userId}' was not found.");

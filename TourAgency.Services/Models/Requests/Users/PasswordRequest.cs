@@ -1,6 +1,6 @@
 namespace TourAgency.Services.Models.Requests.Users
 {
-    public record UserPasswordRequest
+    public record PasswordRequest
     {
         // Plain-text password coming from the client. Hashing happens in the service, never here.
         public required string Password { get; init; }

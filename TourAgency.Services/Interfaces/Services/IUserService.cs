@@ -9,13 +9,13 @@ public interface IUserService : IBaseService<User>
 {
     Task<Role> GetRoleAsync(int userId);
 
-    Task<int> RegisterAsync(UserRegisterRequest request);
+    Task<int> RegisterAsync(RegisterRequest request);
     
     Task<int> RegisterTravelAgentAsync(CreateTravelAgentRequest request);
 
-    Task<User?> AuthenticateAsync(UserLoginRequest request);
+    Task<User?> AuthenticateAsync(LoginRequest request);
 
-    Task ChangePasswordAsync(int userId, UserPasswordRequest request);
+    Task ChangePasswordAsync(int userId, PasswordRequest request);
 
     Task ChangeProfileAsync(int userId, UserChangeRequest request);
 }

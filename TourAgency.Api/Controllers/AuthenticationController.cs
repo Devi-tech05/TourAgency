@@ -20,7 +20,7 @@ namespace TourAgency.Api.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<ActionResult<UserIdResponse>> Register(UserRegisterRequest request)
+        public async Task<ActionResult<UserIdResponse>> Register(RegisterRequest request)
         {
             var userId = await _userService.RegisterAsync(request);
 
@@ -28,9 +28,10 @@ namespace TourAgency.Api.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<LoginResponse>> Login(UserLoginRequest request)
+        public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
         {
             var user = await _userService.AuthenticateAsync(request);
+            
             if (user == null)
                 return Unauthorized();
 

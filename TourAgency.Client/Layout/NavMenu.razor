@@ -1,4 +1,5 @@
-﻿@inject TourAgency.Client.Services.AuthState Auth
+﻿@implements IDisposable
+@inject TourAgency.Client.Services.AuthState Auth
 @inject NavigationManager Navigation
 
 <nav class="navbar navbar-expand-lg navbar-dark top-navbar">
@@ -25,7 +26,7 @@
                 else
                 {
                     <li class="nav-item">
-                        <NavLink class="nav-link" href="login">Log in</NavLink>
+                        <NavLink class="nav-link" href="@loginHref">Log in</NavLink>
                     </li>
                     <li class="nav-item">
                         <NavLink class="nav-link" href="register">Register</NavLink>
@@ -38,17 +39,50 @@
 
 @code {
     private bool collapseNavMenu = true;
+    private string loginHref = "login";
 
     private string? NavMenuCssClass => collapseNavMenu ? null : "show";
+
+    protected override void OnInitialized()
+    {
+        UpdateLoginHref();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateLoginHref();
+        StateHasChanged();
+    }
+
+    private void UpdateLoginHref()
+    {
+        var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var pathOnly = relativePath.Split('?')[0];
+
+        if (string.Equals(pathOnly, "login", StringComparison.OrdinalIgnoreCase))
+        {
+            loginHref = "login";
+            return;
+        }
+
+        var returnUrl = Uri.EscapeDataString("/" + relativePath);
+        loginHref = $"login?returnUrl={returnUrl}";
+    }
 
     private void ToggleNavMenu()
     {
         collapseNavMenu = !collapseNavMenu;
     }
 
-    private void HandleLogout()
+    private async Task HandleLogout()
     {
-        Auth.Clear();
+        await Auth.Clear();
         Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }

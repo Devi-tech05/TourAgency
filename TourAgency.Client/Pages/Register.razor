@@ -1,5 +1,5 @@
 @page "/register"
-@inject TourAgency.Client.Generated.TourAgencyApiClient Api
+@inject TourAgency.Client.Services.AuthApiClient Api
 
 <div class="card p-4 shadow-sm" style="max-width: 480px; margin: 60px auto;">
     <h3 class="mb-3">Register</h3>
@@ -37,9 +37,9 @@
             <label class="form-label">Password</label>
             <input class="form-control" @bind="password" type="password" placeholder="Password" />
         </div>
-        <button type="submit" class("btn btn-primary w-100">Register</button>
+        <button type="submit" class="btn btn-primary w-100">Register</button>
     </form>
-    
+
     @if (!string.IsNullOrEmpty(message))
     {
         <p class="mt-3 mb-0">@message</p>
@@ -61,17 +61,8 @@
     {
         try
         {
-            await Api.RegisterAsync(new TourAgency.Client.Generated.UserRegisterRequest
-            {
-                FirstName = firstName,
-                LastName = lastName,
-                PersonalId = personalId,
-                Email = email,
-                Phone = phone,
-                Address = address,
-                Username = username,
-                Password = password
-            });
+            await Api.RegisterAsync(new TourAgency.Client.Services.RegisterRequest(
+                firstName, lastName, personalId, email, phone, address, username, password));
 
             message = "Registered successfully. You can log in now.";
         }

@@ -8,13 +8,17 @@ using TourAgency.Api.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Register MVC controllers so attribute-routed API endpoints work
 builder.Services.AddControllers();
+// Register OpenAPI document generation (powers the Swagger UI)
 builder.Services.AddOpenApi();
 
-builder.Services.AddTourAgencyRepositories(
-    builder.Configuration.GetConnectionString("DefaultConnection")!);
+// Register the DbContext and repositories (data access layer)
+builder.Services.AddTourAgencyRepositories(builder.Configuration.GetConnectionString("DefaultConnection")!);
+// Register the business/service layer
 builder.Services.AddTourAgencyServices();
 
+// Add a "Bearer" auth option to the OpenAPI doc so Swagger UI can send a JWT
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
@@ -23,6 +27,7 @@ builder.Services.AddOpenApi(options =>
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var signingKey = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
+// Configure JWT bearer authentication as the default auth scheme
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
@@ -37,8 +42,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     };
 });
 
+// Register the JWT token generator as a singleton
 builder.Services.AddSingleton<JwtTokenGenerator>();
 
+// Define a CORS policy allowing the Blazor client origins to call this API
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Client", policy => policy

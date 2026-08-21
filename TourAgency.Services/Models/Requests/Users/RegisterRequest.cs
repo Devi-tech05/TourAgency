@@ -1,6 +1,6 @@
 namespace TourAgency.Services.Models.Requests.Users;
 
-public sealed record UserRegisterRequest : UserLoginRequest
+public sealed record RegisterRequest : LoginRequest
 {
     public required string FirstName { get; init; }
     public required string LastName { get; init; }

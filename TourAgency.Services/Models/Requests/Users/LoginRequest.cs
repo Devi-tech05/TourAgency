@@ -1,6 +1,6 @@
 namespace TourAgency.Services.Models.Requests.Users
 {
-    public record UserLoginRequest : UserPasswordRequest
+    public record LoginRequest : PasswordRequest
     {
         public required string Username { get; init; }
     }
