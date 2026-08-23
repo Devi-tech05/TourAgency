@@ -26,15 +26,15 @@ public class UserService : BaseService<User>, IUserService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Role> GetRoleAsync(int userId)
+    public async Task<(Role Role, string Email)> GetRoleAndEmailAsync(int userId)
     {
         var employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(userId);
         if (employee is not null)
-            return employee.Role;
+            return (employee.Role, employee.Contact.Email);
 
         var tourist = await _unitOfWork.TouristRepository.GetByIdAsync(userId);
         if (tourist is not null)
-            return Role.Tourist;
+            return (Role.Tourist, tourist.Contact.Email);
 
         throw new InvalidOperationException($"User with ID '{userId}' does not have an associated role.");
     }
@@ -75,7 +75,7 @@ public class UserService : BaseService<User>, IUserService
         return user.Id;
     }
 
-    public async Task<int> RegisterTravelAgentAsync(CreateTravelAgentRequest request)
+    public async Task<int> RegisterEmployeeAsync(CreateEmployeeRequest request, string role)
     {
         var existing = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
         if (existing.Any())
@@ -88,26 +88,53 @@ public class UserService : BaseService<User>, IUserService
             SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
         };
 
-        var employee = new TravelAgent
-        {
-            User = user,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            Gender = request.Gender,
-            Specialty = request.Specialty,
-            Role = Role.TravelAgent,
-            Status = EmployeeStatus.Active,
-            Contact = new ContactInfo
-            {
-                Email = request.Email,
-                Phone = request.Phone,
-                Address = request.Address
-            },
-            SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
-        };
-
         await _unitOfWork.UserRepository.AddAsync(user);
-        await _unitOfWork.EmployeeRepository.AddAsync(employee);
+
+        if (role == "Admin")
+        {
+            var employee = new Administrator
+            {
+                User = user,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                Gender = request.Gender,
+                Department = request.Department!,
+                Role = Role.Administrator,
+                Status = EmployeeStatus.Active,
+                Contact = new ContactInfo
+                {
+                    Email = request.Email,
+                    Phone = request.Phone,
+                    Address = request.Address
+                },
+                SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
+            };
+
+            await _unitOfWork.EmployeeRepository.AddAsync(employee);
+        }
+        else
+        {
+            var employee = new TravelAgent
+            {
+                User = user,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                Gender = request.Gender,
+                Specialty = request.Specialty,
+                Role = Role.TravelAgent,
+                Status = EmployeeStatus.Active,
+                Contact = new ContactInfo
+                {
+                    Email = request.Email,
+                    Phone = request.Phone,
+                    Address = request.Address
+                },
+                SystemColumns = new SystemColumns { CreateDate = DateTime.UtcNow, IsDeleted = false }
+            };
+
+            await _unitOfWork.EmployeeRepository.AddAsync(employee);
+        }
+
         await _unitOfWork.SaveChangesAsync();
 
         return user.Id;

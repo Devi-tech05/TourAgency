@@ -7,11 +7,11 @@ namespace TourAgency.Services.Interfaces.Services;
 
 public interface IUserService : IBaseService<User>
 {
-    Task<Role> GetRoleAsync(int userId);
+    Task<(Role Role, string Email)> GetRoleAndEmailAsync(int userId);
 
     Task<int> RegisterAsync(RegisterRequest request);
-    
-    Task<int> RegisterTravelAgentAsync(CreateTravelAgentRequest request);
+
+    Task<int> RegisterEmployeeAsync(CreateEmployeeRequest request, string role);
 
     Task<User?> AuthenticateAsync(LoginRequest request);
 

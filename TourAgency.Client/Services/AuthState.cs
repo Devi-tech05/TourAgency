@@ -2,7 +2,8 @@
 
 namespace TourAgency.Client.Services;
 
-public class AuthState
+public class 
+    AuthState
 {
     private readonly IJSRuntime _jsRuntime;
 

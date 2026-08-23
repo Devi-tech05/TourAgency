@@ -10,7 +10,7 @@ namespace TourAgency.Api.Authentication
     {
         private readonly IConfiguration _configuration = configuration;
 
-        public string GenerateToken(string userId, string username, Role role)
+        public string GenerateToken(string userId, string username, Role role, string email)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]!));
@@ -21,6 +21,7 @@ namespace TourAgency.Api.Authentication
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
                 new Claim(ClaimTypes.Name, username),
                 new Claim(ClaimTypes.Role, role.ToString()),
+                new Claim(ClaimTypes.Email, email),
             };
 
             var token = new JwtSecurityToken(

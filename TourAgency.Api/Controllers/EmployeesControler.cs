@@ -14,9 +14,17 @@ namespace TourAgency.Api.Controllers
         private readonly IUserService _userService = userService;
 
         [HttpPost("travel-agents")]
-        public async Task<ActionResult<UserIdResponse>> CreateTravelAgent(CreateTravelAgentRequest request)
+        public async Task<ActionResult<UserIdResponse>> CreateTravelAgent(CreateEmployeeRequest request)
         {
-            var userId = await _userService.RegisterTravelAgentAsync(request);
+            var userId = await _userService.RegisterEmployeeAsync(request, "TravelAgent");
+
+            return Ok(new UserIdResponse { UserId = userId });
+        }
+
+        [HttpPost("administrators")]
+        public async Task<ActionResult<UserIdResponse>> CreateAdministrator(CreateEmployeeRequest request)
+        {
+            var userId = await _userService.RegisterEmployeeAsync(request, "Admin");
 
             return Ok(new UserIdResponse { UserId = userId });
         }

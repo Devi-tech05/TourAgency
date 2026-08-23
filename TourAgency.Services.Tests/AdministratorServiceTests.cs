@@ -30,7 +30,7 @@ namespace TourAgency.Services.Tests
             _sut = new ServicesFactory(_unitOfWorkMock.Object).AdministratorService;
         }
 
-        private static CreateTravelAgentRequest ValidRequest() => new()
+        private static CreateEmployeeRequest ValidRequest() => new()
         {
             Username = "anna.keller",
             Password = "Password123!",

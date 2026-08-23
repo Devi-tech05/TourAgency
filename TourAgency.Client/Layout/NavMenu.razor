@@ -60,7 +60,8 @@
         var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
         var pathOnly = relativePath.Split('?')[0];
 
-        if (string.Equals(pathOnly, "login", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(pathOnly, "login", StringComparison.OrdinalIgnoreCase) 
+        ||  string.Equals(pathOnly, "register", StringComparison.OrdinalIgnoreCase))
         {
             loginHref = "login";
             return;

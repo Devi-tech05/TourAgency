@@ -12,7 +12,7 @@ public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administ
 {
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-    public TravelAgent AddAgent(CreateTravelAgentRequest request)
+    public TravelAgent AddAgent(CreateEmployeeRequest request)
     {
         var agent = new TravelAgent
         {

@@ -35,8 +35,8 @@ namespace TourAgency.Api.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var role = await _userService.GetRoleAsync(user.Id);
-            var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role);
+            var (role, email) = await _userService.GetRoleAndEmailAsync(user.Id);
+            var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role, email);
 
             return Ok(new LoginResponse { Id = user.Id, Token = token, Role = role.ToString() });
         }
