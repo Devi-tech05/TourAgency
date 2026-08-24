@@ -26,15 +26,15 @@ public class UserService : BaseService<User>, IUserService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<(Role Role, string Email)> GetRoleAndEmailAsync(int userId)
+    public async Task<(Role Role, string Email, string FirstName)> GetRoleAndEmailAsync(int userId)
     {
         var employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(userId);
         if (employee is not null)
-            return (employee.Role, employee.Contact.Email);
+            return (employee.Role, employee.Contact.Email, employee.FirstName);
 
         var tourist = await _unitOfWork.TouristRepository.GetByIdAsync(userId);
         if (tourist is not null)
-            return (Role.Tourist, tourist.Contact.Email);
+            return (Role.Tourist, tourist.Contact.Email, tourist.FirstName);
 
         throw new InvalidOperationException($"User with ID '{userId}' does not have an associated role.");
     }

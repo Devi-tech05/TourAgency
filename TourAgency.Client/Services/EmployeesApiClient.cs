@@ -16,6 +16,12 @@ public class EmployeesApiClient
         var response = await _http.PostAsJsonAsync("api/employees/administrators", request);
         response.EnsureSuccessStatusCode();
     }
+
+    public async Task RegisterTravelAgentAsync(CreateEmployeeRequest request)
+    {
+        var response = await _http.PostAsJsonAsync("api/employees/travel-agents", request);
+        response.EnsureSuccessStatusCode();
+    }
 }
 
 public record CreateEmployeeRequest(

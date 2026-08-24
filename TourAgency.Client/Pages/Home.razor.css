@@ -1,0 +1,137 @@
+.hero {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-ink-soft) 100%);
+    color: white;
+    border-radius: 0.75rem;
+    padding: 3rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.hero-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.hero-subtitle {
+    color: rgba(255,255,255,0.7);
+    max-width: 640px;
+    margin: 0 auto 1.5rem auto;
+}
+
+.search-bar {
+    background: white;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.search-field {
+    flex: 1 1 200px;
+    text-align: left;
+}
+
+.search-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-bottom: 0.25rem;
+}
+
+.search-btn {
+    flex: 0 0 auto;
+    height: 38px;
+}
+
+.stats-strip {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 1rem 0 2rem 0;
+    flex-wrap: wrap;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+.stat-label {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.section {
+    margin-bottom: 2.5rem;
+}
+
+.tour-card {
+    overflow: hidden;
+}
+
+.tour-image {
+    height: 140px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.75rem;
+    background: linear-gradient(180deg, var(--color-tint) 0%, var(--color-primary-ring) 100%);
+}
+
+.tour-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: white;
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.tour-image-location {
+    background: rgba(47, 62, 70, 0.55);
+    color: white;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.tour-route {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.tour-description {
+    font-size: 0.9rem;
+}
+
+.tour-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin: 0.5rem 0;
+}
+
+.tour-rating {
+    color: #d97706;
+    font-size: 0.9rem;
+}
+
+.tour-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-ink);
+}

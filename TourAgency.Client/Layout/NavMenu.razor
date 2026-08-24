@@ -17,10 +17,11 @@
 
                 @if (Auth.IsLoggedIn)
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" href="" @onclick="HandleLogout" @onclick:preventDefault="true">
-                            Log out (@Auth.Username)
-                        </a>
+					<li class="nav-item d-flex align-items-center gap-2">
+						<a class="nav-link" href="" @onclick="HandleLogout" @onclick:preventDefault="true">
+							Log out
+						</a>
+                        <span class="avatar-circle">@AvatarInitial</span>
                     </li>
                 }
                 else
@@ -43,10 +44,15 @@
 
     private string? NavMenuCssClass => collapseNavMenu ? null : "show";
 
+    private string AvatarInitial =>
+        !string.IsNullOrEmpty(Auth.FirstName) ? Auth.FirstName[..1].ToUpperInvariant() :
+        !string.IsNullOrEmpty(Auth.Username) ? Auth.Username[..1].ToUpperInvariant() : "?";
+
     protected override void OnInitialized()
     {
         UpdateLoginHref();
         Navigation.LocationChanged += OnLocationChanged;
+        Auth.Changed += StateHasChanged;
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -85,5 +91,6 @@
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
+		Auth.Changed -= StateHasChanged;
     }
 }

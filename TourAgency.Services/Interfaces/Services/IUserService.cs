@@ -7,7 +7,7 @@ namespace TourAgency.Services.Interfaces.Services;
 
 public interface IUserService : IBaseService<User>
 {
-    Task<(Role Role, string Email)> GetRoleAndEmailAsync(int userId);
+    Task<(Role Role, string Email, string FirstName)> GetRoleAndEmailAsync(int userId);
 
     Task<int> RegisterAsync(RegisterRequest request);
 

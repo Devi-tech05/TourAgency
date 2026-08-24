@@ -3,7 +3,7 @@
 @inject TourAgency.Client.Services.AuthState Auth
 @inject NavigationManager Navigation
 
-<div class="card p-4 shadow-sm" style="max-width: 400px; margin: 60px auto;">
+<div class="card p-4" style="max-width: 400px; margin: 60px auto;">
     <h3 class="mb-3">Log in</h3>
 
     <form @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
@@ -39,7 +39,7 @@
         {
             var result = await Api.LoginAsync(username, password);
 
-            await Auth.SetSession(result.Id, result.Token, username);
+            Auth.SetSession(result.Id, result.Username, result.Role, result.FirstName);
 
             Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : result.Role switch
             {

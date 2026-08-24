@@ -1,5 +1,5 @@
 .top-navbar {
-    background-image: linear-gradient(90deg, rgb(5, 39, 103) 0%, #3a0647 100%);
+    background: var(--color-ink);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -25,4 +25,22 @@
 .navbar-nav .nav-link:hover {
     background-color: rgba(255,255,255,0.1);
     color: white;
+}
+
+.nav-username {
+    color: #d7d7d7;
+}
+
+.avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(255,255,255,0.25);
+    color: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    flex-shrink: 0;
 }

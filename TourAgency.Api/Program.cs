@@ -1,10 +1,6 @@
-using System.Text;
-using TourAgency.Api.OpenApi;
-using TourAgency.Services.DI;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using TourAgency.Repositories.DI;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using TourAgency.Api.Authentication;
+using TourAgency.Services.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,32 +14,29 @@ builder.Services.AddTourAgencyRepositories(builder.Configuration.GetConnectionSt
 // Register the business/service layer
 builder.Services.AddTourAgencyServices();
 
-// Add a "Bearer" auth option to the OpenAPI doc so Swagger UI can send a JWT
-builder.Services.AddOpenApi(options =>
-{
-    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
-});
-
-var jwtSettings = builder.Configuration.GetSection("Jwt");
-var signingKey = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
-
-// Configure JWT bearer authentication as the default auth scheme
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSettings["Issuer"],
-        ValidAudience = jwtSettings["Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(signingKey)
-    };
-});
+        options.Cookie.Name = "TourAgency.Auth";
+        options.Cookie.HttpOnly = true;          // JS can never read it -> immune to XSS token theft
+        options.Cookie.SameSite = SameSiteMode.None;   // required: client & api are different origins
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // SameSite=None requires Secure
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+        options.SlidingExpiration = true;
 
-// Register the JWT token generator as a singleton
-builder.Services.AddSingleton<JwtTokenGenerator>();
+        // This is a JSON API - don't let the cookie middleware 302-redirect
+        // to a nonexistent "/Account/Login" page on 401/403, just return the status code.
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
+    });
 
 // Define a CORS policy allowing the Blazor client origins to call this API
 builder.Services.AddCors(options =>
@@ -51,7 +44,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("Client", policy => policy
         .WithOrigins("http://localhost:5179", "https://localhost:7227")
         .AllowAnyHeader()
-        .AllowAnyMethod());
+        .AllowAnyMethod()
+        .AllowCredentials());
 });
 
 var app = builder.Build();

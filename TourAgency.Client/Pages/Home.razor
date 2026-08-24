@@ -2,15 +2,91 @@
 
 <PageTitle>ჩამომTravel</PageTitle>
 
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold">Welcome to ჩამომTravel!</h1>
-    <p class="col-lg-8 mx-auto fs-5 text-muted">
-        Discover curated tours to unforgettable destinations, picked out by our travel agents.
-    </p>
-    <a href="register" class="btn btn-warning btn-lg">Get started</a>
+<div class="hero">
+    <div class="hero-inner">
+        <h1 class="display-5 fw-bold">Discover your next journey</h1>
+        <p class="fs-5 hero-subtitle">
+            Handpicked tours to unforgettable destinations, curated by our travel agents.
+        </p>
+
+        <div class="search-bar">
+            <div class="search-field">
+                <label class="search-label">Destination</label>
+                <input class="form-control" placeholder="Where do you want to go?" @bind="searchDestination" />
+            </div>
+            <div class="search-field">
+                <label class="search-label">Departing</label>
+                <input class="form-control" type="date" @bind="searchDate" />
+            </div>
+            <button class="btn btn-primary search-btn" @onclick="HandleSearch">Search tours</button>
+        </div>
+    </div>
 </div>
 
-<div class="row row-cols-1 row-cols-md-3 g-4">
+<div class="stats-strip">
+    <div class="stat">
+        <span class="stat-number">@tours.Count</span>
+        <span class="stat-label">Active tours</span>
+    </div>
+    <div class="stat">
+        <span class="stat-number">4.8★</span>
+        <span class="stat-label">Average rating</span>
+    </div>
+    <div class="stat">
+        <span class="stat-number">1,200+</span>
+        <span class="stat-label">Happy travelers</span>
+    </div>
+</div>
+
+<div class="section">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="mb-0">Featured tours</h2>
+        <span class="text-muted">@tours.Count tours available</span>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var tour in tours)
+        {
+            <div class="col">
+                <div class="card h-100 tour-card">
+                    <div class="tour-image">
+                        @if (!string.IsNullOrEmpty(tour.Badge))
+                        {
+                            <span class="tour-badge">@tour.Badge</span>
+                        }
+                        <span class="tour-image-location">
+                            📍 @PrimaryDestination(tour)
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@tour.Title</h5>
+                        <p class="tour-route text-muted">@Route(tour)</p>
+                        <p class="card-text tour-description">@tour.Description</p>
+
+                        <div class="tour-meta">
+                            <span>📅 @tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</span>
+                            <span>🕒 @DurationDays(tour) days</span>
+                        </div>
+
+                        <div class="tour-rating">
+                            @Stars(tour.Rating) <span class="text-muted">@tour.Rating (@tour.ReviewsCount reviews)</span>
+                        </div>
+
+                        <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="tour-price">$@tour.Price.ToString("N0")</div>
+                                <div class="text-muted small">per person</div>
+                            </div>
+                            <button class="btn btn-primary">View details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 section">
     <div class="col">
         <div class="card h-100">
             <div class="card-body">
@@ -36,3 +112,67 @@
         </div>
     </div>
 </div>
+
+@code {
+    // ---- Mock data below matches TourSummaryResponse/TourStopResponse from
+    // GET /api/tours (see TourAgency.Api/Controllers/ToursController.cs) so that
+    // swapping `tours = FakeTours` for a real HttpClient call is a drop-in change.
+    // Rating/ReviewsCount/Badge don't exist on the server response yet - decide
+    // later whether the API should return them or if they stay UI-only.
+
+    private string searchDestination = "";
+    private DateTime? searchDate;
+
+    private List<TourSummaryResponse> tours;
+
+    private void HandleSearch()
+    {
+        // TODO: replace with a real call, e.g. ToursApi.SearchAsync(searchDestination, searchDate)
+        // and assign the result to `tours`.
+    }
+
+    private void InitiateTourData()
+    {
+        tours = 
+    }
+
+    private static string PrimaryDestination(TourSummaryResponse tour) =>
+        tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
+
+    private static string Route(TourSummaryResponse tour) =>
+        string.Join(" → ", tour.Stops.Select(s => s.CityName));
+
+    private static int DurationDays(TourSummaryResponse tour) =>
+        (tour.EndDate.Date - tour.StartDate.Date).Days;
+
+    private static string Stars(double rating)
+    {
+        var full = (int)Math.Round(rating);
+        return new string('★', full) + new string('☆', 5 - full);
+    }
+
+    private sealed record TourSummaryResponse
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public decimal Price { get; set; }
+        public List<TourStopResponse> Stops { get; set; } = [];
+
+        // UI-only mock fields, not present on the server response today.
+        public double Rating { get; set; }
+        public int ReviewsCount { get; set; }
+        public string? Badge { get; set; }
+    }
+
+    private sealed record TourStopResponse
+    {
+        public int Days { get; set; }
+        public int Sequence { get; set; }
+        public string CityName { get; set; } = "";
+        public string CountryName { get; set; } = "";
+        public string? HotelName { get; set; }
+    }
+}

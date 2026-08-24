@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@inject TourAgency.Client.Services.AuthState Auth
 <div class="page">
     <NavMenu />
 
@@ -13,5 +14,6 @@
 	protected override async Task OnInitializedAsync()
 	{
 		await base.OnInitializedAsync();
+		await Auth.InitializeAsync();
 	}
 }

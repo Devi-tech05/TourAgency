@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using TourAgency.Api.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Services.Models.Requests.Users;
 using TourAgency.Services.Models.Responses.Users;
@@ -11,12 +14,10 @@ namespace TourAgency.Api.Controllers
     public class AuthenticationController : ControllerBase
     {
         private readonly IUserService _userService;
-        private readonly JwtTokenGenerator _tokenGenerator;
 
-        public AuthenticationController(IUserService userService, JwtTokenGenerator tokenGenerator)
+        public AuthenticationController(IUserService userService)
         {
             _userService = userService;
-            _tokenGenerator = tokenGenerator;
         }
 
         [HttpPost("register")]
@@ -31,14 +32,49 @@ namespace TourAgency.Api.Controllers
         public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
         {
             var user = await _userService.AuthenticateAsync(request);
-            
             if (user == null)
+            {
                 return Unauthorized();
+            }
 
-            var (role, email) = await _userService.GetRoleAndEmailAsync(user.Id);
-            var token = _tokenGenerator.GenerateToken(user.Id.ToString(), user.Username, role, email);
+            var (role, email, firstName) = await _userService.GetRoleAndEmailAsync(user.Id);
 
-            return Ok(new LoginResponse { Id = user.Id, Token = token, Role = role.ToString() });
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Role, role.ToString()),
+                new Claim(ClaimTypes.Email, email),
+                new Claim(ClaimTypes.GivenName, firstName),
+            }, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                new AuthenticationProperties { IsPersistent = true });
+
+            return Ok(new LoginResponse { Id = user.Id, Username = user.Username, Role = role.ToString(), FirstName = firstName });
+        }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Ok();
+        }
+
+        [HttpGet("me")]
+        [Authorize]
+        public ActionResult<LoginResponse> Me()
+        {
+            return Ok(new LoginResponse
+            {
+                Id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+                Username = User.FindFirstValue(ClaimTypes.Name)!,
+                Role = User.FindFirstValue(ClaimTypes.Role)!,
+                FirstName = User.FindFirstValue(ClaimTypes.GivenName)!
+            });
         }
     }
 }
