@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using TourAgency.Contracts.Requests.Employees;
 
 namespace TourAgency.Client.Services;
 
@@ -23,15 +24,3 @@ public class EmployeesApiClient
         response.EnsureSuccessStatusCode();
     }
 }
-
-public record CreateEmployeeRequest(
-    string Username,
-    string Password,
-    string FirstName,
-    string LastName,
-    char Gender,
-    string Specialty,
-    string? Department,
-    string Email,
-    string? Phone,
-    string? Address);

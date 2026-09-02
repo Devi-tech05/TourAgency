@@ -1,6 +1,6 @@
 using TourAgency.Entities.Entities;
 using TourAgency.Entities.Logs;
-using TourAgency.Services.Models.Requests.Tours;
+using TourAgency.Contracts.Requests.Tours;
 
 namespace TourAgency.Services.Interfaces.Services;
 

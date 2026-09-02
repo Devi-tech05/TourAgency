@@ -1,5 +1,5 @@
 using TourAgency.Entities.Entities;
-using TourAgency.Services.Models.Requests.Orders;
+using TourAgency.Contracts.Requests.Orders;
 
 namespace TourAgency.Services.Interfaces.Services;
 

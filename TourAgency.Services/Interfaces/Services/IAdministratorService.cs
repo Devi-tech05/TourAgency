@@ -1,6 +1,6 @@
 using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
-using TourAgency.Services.Models.Requests.Employees;
+using TourAgency.Contracts.Requests.Employees;
 
 namespace TourAgency.Services.Interfaces.Services;
 

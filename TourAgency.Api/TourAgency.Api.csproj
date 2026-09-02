@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TourAgency.Repositories\TourAgency.Repositories.csproj" />
     <ProjectReference Include="..\TourAgency.Services\TourAgency.Services.csproj" />
+    <ProjectReference Include="..\TourAgency.Contracts\TourAgency.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

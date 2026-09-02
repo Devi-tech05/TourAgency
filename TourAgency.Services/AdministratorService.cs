@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Employees;
+using TourAgency.Contracts.Requests.Employees;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;

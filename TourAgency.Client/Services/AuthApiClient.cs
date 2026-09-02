@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using TourAgency.Contracts.Requests.Users;
+using TourAgency.Contracts.Responses.Users;
 
 namespace TourAgency.Client.Services;
 
@@ -11,13 +13,13 @@ public class AuthApiClient
         _http = http;
     }
 
-    public async Task<LoginResult> LoginAsync(string username, string password)
+    public async Task<LoginResponse> LoginAsync(string username, string password)
     {
-        var response = await _http.PostAsJsonAsync("api/auth/login", new LoginRequest(username, password));
-        
+        var response = await _http.PostAsJsonAsync("api/auth/login", new LoginRequest { Username = username, Password = password });
+
         response.EnsureSuccessStatusCode();
 
-        return (await response.Content.ReadFromJsonAsync<LoginResult>())!;
+        return (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
     }
 
     public async Task LogoutAsync()
@@ -28,11 +30,11 @@ public class AuthApiClient
     public async Task RegisterAsync(RegisterRequest request)
     {
         var response = await _http.PostAsJsonAsync("api/auth/register", request);
-        
+
         response.EnsureSuccessStatusCode();
     }
 
-    public async Task<LoginResult?> GetCurrentUserAsync()
+    public async Task<LoginResponse?> GetCurrentUserAsync()
     {
         var responce = await _http.GetAsync("api/auth/me");
         if(!responce.IsSuccessStatusCode)
@@ -40,20 +42,6 @@ public class AuthApiClient
             return null;
         }
 
-        return (await responce.Content.ReadFromJsonAsync<LoginResult>());
+        return (await responce.Content.ReadFromJsonAsync<LoginResponse>());
     }
 }
-
-public record LoginRequest(string Username, string Password);
-
-public record LoginResult(int Id, string Username, string Role, string FirstName);
-
-public record RegisterRequest(
-    string FirstName,
-    string LastName,
-    string PersonalId,
-    string Email,
-    string? Phone,
-    string? Address,
-    string Username,
-    string Password);

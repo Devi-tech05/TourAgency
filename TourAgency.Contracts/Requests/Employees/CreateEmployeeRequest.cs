@@ -1,6 +1,6 @@
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Services.Models.Requests.Employees
+namespace TourAgency.Contracts.Requests.Employees
 {
     public sealed record CreateEmployeeRequest
     {

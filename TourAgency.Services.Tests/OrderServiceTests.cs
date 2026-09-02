@@ -4,7 +4,7 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Orders;
+using TourAgency.Contracts.Requests.Orders;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services.Tests

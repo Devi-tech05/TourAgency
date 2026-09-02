@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Tours;
-using TourAgency.Services.Models.Responses.Tours;
+using TourAgency.Contracts.Requests.Tours;
+using TourAgency.Contracts.Responses.Tours;
 
 namespace TourAgency.Api.Controllers
 {

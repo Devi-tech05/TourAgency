@@ -2,7 +2,7 @@ using TourAgency.Entities.Entities;
 using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Services.Models.Requests.Orders
+namespace TourAgency.Contracts.Requests.Orders
 {
     public record OrderRequest
     {

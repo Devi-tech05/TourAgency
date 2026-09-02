@@ -61,8 +61,17 @@
     {
         try
         {
-            await Api.RegisterAsync(new TourAgency.Client.Services.RegisterRequest(
-                firstName, lastName, personalId, email, phone, address, username, password));
+            await Api.RegisterAsync(new TourAgency.Contracts.Requests.Users.RegisterRequest
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                PersonalId = personalId,
+                Email = email,
+                Phone = phone,
+                Address = address,
+                Username = username,
+                Password = password
+            });
 
             message = "Registered successfully. You can log in now.";
         }

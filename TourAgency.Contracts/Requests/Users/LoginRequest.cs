@@ -1,4 +1,4 @@
-namespace TourAgency.Services.Models.Requests.Users
+namespace TourAgency.Contracts.Requests.Users
 {
     public record LoginRequest : PasswordRequest
     {

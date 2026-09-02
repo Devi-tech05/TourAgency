@@ -1,4 +1,4 @@
-namespace TourAgency.Services.Models.Requests.Tourists
+namespace TourAgency.Contracts.Requests.Tourists
 {
     public record TouristRequest
     {

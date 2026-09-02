@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities;
 using TourAgency.Entities.Logs;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Tours;
+using TourAgency.Contracts.Requests.Tours;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;

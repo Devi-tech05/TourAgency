@@ -1,4 +1,4 @@
-namespace TourAgency.Services.Models.Responses.Tours;
+namespace TourAgency.Contracts.Responses.Tours;
 
 public sealed class TourResponse
 {

@@ -1,4 +1,4 @@
-namespace TourAgency.Services.Models.Responses.Users;
+namespace TourAgency.Contracts.Responses.Users;
 
 public sealed class LoginResponse
 {

@@ -1,6 +1,6 @@
 using TourAgency.Entities.Enums;
 
-namespace TourAgency.Services.Models.Responses.Orders;
+namespace TourAgency.Contracts.Responses.Orders;
 
 public sealed class OrderResponse
 {

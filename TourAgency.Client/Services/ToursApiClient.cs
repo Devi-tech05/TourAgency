@@ -1,4 +1,7 @@
-﻿namespace TourAgency.Client.Services
+﻿using System.Net.Http.Json;
+using TourAgency.Contracts.Responses.Tours;
+
+namespace TourAgency.Client.Services
 {
     public class ToursApiClient
     {
@@ -9,9 +12,13 @@
             _http = http;
         }
 
-        public async Task<List<TourSummaryResponse>> SearchToursAsync(string destination, DateTime? date)
+        public async Task<List<TourSummaryResponse>> FetchActiveTours()
         {
-        }
+            var response = await _http.GetAsync("api/tours");
 
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<List<TourSummaryResponse>>() ?? new List<TourSummaryResponse>();
+        }
     }
 }

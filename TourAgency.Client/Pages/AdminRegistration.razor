@@ -88,17 +88,19 @@ else
     {
         try
         {
-            await Api.RegisterAdministratorAsync(new TourAgency.Client.Services.CreateEmployeeRequest(
-                Username: username,
-                Password: password,
-                FirstName: firstName,
-                LastName: lastName,
-                Gender: gender,
-                Specialty: "",
-                Department: department,
-                Email: email,
-                Phone: phone,
-                Address: address));
+            await Api.RegisterAdministratorAsync(new TourAgency.Contracts.Requests.Employees.CreateEmployeeRequest
+            {
+                Username = username,
+                Password = password,
+                FirstName = firstName,
+                LastName = lastName,
+                Gender = gender,
+                Specialty = "",
+                Department = department,
+                Email = email,
+                Phone = phone,
+                Address = address
+            });
 
             message = "Administrator registered successfully.";
         }

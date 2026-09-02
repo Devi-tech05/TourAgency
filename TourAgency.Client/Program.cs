@@ -24,4 +24,10 @@ builder.Services.AddHttpClient<EmployeesApiClient>(client =>
 })
     .AddHttpMessageHandler<CredentialHandler>();
 
+builder.Services.AddHttpClient<ToursApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5115/");
+})
+    .AddHttpMessageHandler<CredentialHandler>();
+
 await builder.Build().RunAsync();

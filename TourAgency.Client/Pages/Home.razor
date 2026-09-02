@@ -1,4 +1,6 @@
 @page "/"
+@using TourAgency.Contracts.Responses.Tours
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
 
 <PageTitle>ჩამომTravel</PageTitle>
 
@@ -50,10 +52,10 @@
             <div class="col">
                 <div class="card h-100 tour-card">
                     <div class="tour-image">
-                        @if (!string.IsNullOrEmpty(tour.Badge))
+                        @* @if (!string.IsNullOrEmpty(tour.Badge))
                         {
                             <span class="tour-badge">@tour.Badge</span>
-                        }
+                        } *@
                         <span class="tour-image-location">
                             📍 @PrimaryDestination(tour)
                         </span>
@@ -68,9 +70,9 @@
                             <span>🕒 @DurationDays(tour) days</span>
                         </div>
 
-                        <div class="tour-rating">
+                      @*   <div class="tour-rating">
                             @Stars(tour.Rating) <span class="text-muted">@tour.Rating (@tour.ReviewsCount reviews)</span>
-                        </div>
+                        </div> *@
 
                         <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
                             <div>
@@ -114,27 +116,21 @@
 </div>
 
 @code {
-    // ---- Mock data below matches TourSummaryResponse/TourStopResponse from
-    // GET /api/tours (see TourAgency.Api/Controllers/ToursController.cs) so that
-    // swapping `tours = FakeTours` for a real HttpClient call is a drop-in change.
-    // Rating/ReviewsCount/Badge don't exist on the server response yet - decide
-    // later whether the API should return them or if they stay UI-only.
 
     private string searchDestination = "";
     private DateTime? searchDate;
 
-    private List<TourSummaryResponse> tours;
+    private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> tours = [];
 
-    private void HandleSearch()
-    {
-        // TODO: replace with a real call, e.g. ToursApi.SearchAsync(searchDestination, searchDate)
-        // and assign the result to `tours`.
-    }
+	private static void HandleSearch()
+	{
+		// Implement search functionality here
+	}
 
-    private void InitiateTourData()
-    {
-        tours = 
-    }
+	protected override async Task OnInitializedAsync()
+	{
+		tours = await ToursApi.FetchActiveTours();
+	}
 
     private static string PrimaryDestination(TourSummaryResponse tour) =>
         tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
@@ -149,30 +145,5 @@
     {
         var full = (int)Math.Round(rating);
         return new string('★', full) + new string('☆', 5 - full);
-    }
-
-    private sealed record TourSummaryResponse
-    {
-        public int Id { get; set; }
-        public string Title { get; set; } = "";
-        public string Description { get; set; } = "";
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
-        public decimal Price { get; set; }
-        public List<TourStopResponse> Stops { get; set; } = [];
-
-        // UI-only mock fields, not present on the server response today.
-        public double Rating { get; set; }
-        public int ReviewsCount { get; set; }
-        public string? Badge { get; set; }
-    }
-
-    private sealed record TourStopResponse
-    {
-        public int Days { get; set; }
-        public int Sequence { get; set; }
-        public string CityName { get; set; } = "";
-        public string CountryName { get; set; } = "";
-        public string? HotelName { get; set; }
     }
 }
