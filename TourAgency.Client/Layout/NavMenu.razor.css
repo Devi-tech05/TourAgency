@@ -1,45 +1,26 @@
 .top-navbar {
-    background: var(--color-ink);
+    background: rgba(244, 239, 230, .92);
+    backdrop-filter: blur(14px) saturate(1.1);
     position: sticky;
     top: 0;
     z-index: 10;
     min-height: 3.5rem;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .navbar-brand {
-    font-size: 1.2rem;
-    font-weight: 600;
-}
-
-.navbar-nav .nav-link {
-    color: #d7d7d7;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-}
-
-.navbar-nav .nav-link.active {
-    background-color: rgba(255,255,255,0.37);
-    color: white;
-}
-
-.navbar-nav .nav-link:hover {
-    background-color: rgba(255,255,255,0.1);
-    color: white;
-}
-
-.nav-username {
-    color: #d7d7d7;
+    margin-right: auto;
 }
 
 .avatar-circle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background-color: rgba(255,255,255,0.25);
-    color: white;
+    background-color: var(--color-primary);
+    color: var(--color-page-bg);
     font-weight: 600;
     font-size: 0.85rem;
     flex-shrink: 0;

@@ -1,15 +1,14 @@
 ﻿@page "/admin"
 @implements IDisposable
 @inject TourAgency.Client.Services.AuthState Auth
+@attribute [Authorize(Roles = "Administrator")]
 
-@if (!Auth.IsLoggedIn)
-{
-    <p>You must be logged in as an Administrator to view this page.</p>
-}
-else
-{
-    <h1>Hello, Admin!</h1>
-}
+<PageTitle>Agency desk · ჩამომTravel</PageTitle>
+
+<div class="empty-state-panel">
+    <p class="page-eyebrow">Internal</p>
+    <h1 class="empty-state-heading">Hello, Admin!</h1>
+</div>
 
 @code {
     protected override void OnInitialized()

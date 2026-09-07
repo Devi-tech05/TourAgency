@@ -2,15 +2,17 @@
 @inject TourAgency.Client.Services.AuthState Auth
 @inject NavigationManager Navigation
 
-<nav class="navbar navbar-expand-lg navbar-dark top-navbar">
+<nav class="navbar navbar-expand-lg navbar-light top-navbar">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Tour Agency</a>
+        <a class="navbar-brand brand-lockup" href="">
+            <span class="brand-ka">ჩამომ</span><span class="brand-en">Travel</span>
+        </a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse @NavMenuCssClass">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item">
                     <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Home</NavLink>
                 </li>
@@ -21,16 +23,18 @@
 						<a class="nav-link" href="" @onclick="HandleLogout" @onclick:preventDefault="true">
 							Log out
 						</a>
-                        <span class="avatar-circle">@AvatarInitial</span>
+                        <NavLink class="avatar-link" href="profile" title="View profile">
+                            <span class="avatar-circle">@AvatarInitial</span>
+                        </NavLink>
                     </li>
                 }
                 else
                 {
                     <li class="nav-item">
-                        <NavLink class="nav-link" href="@loginHref">Log in</NavLink>
+                        <NavLink class="nav-link" href="register">Register</NavLink>
                     </li>
                     <li class="nav-item">
-                        <NavLink class="nav-link" href="register">Register</NavLink>
+                        <NavLink class="nav-link nav-link-cta" href="@loginHref">Log in</NavLink>
                     </li>
                 }
             </ul>

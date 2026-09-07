@@ -1,28 +1,45 @@
 :root {
     /* Design tokens - the single source of truth for the site's color theme.
        Every page/component should reference these instead of hardcoding hex
-       values, so a theme change happens here once instead of file-by-file.
-       Palette: https://coolors.co/palette/cad2c5-84a98c-52796f-354f52-2f3e46 */
-    --color-primary: #52796f;
-    --color-primary-hover: #354f52;
-    --color-primary-ring: #84a98c;
-    --color-ink: #2f3e46;
-    --color-ink-soft: #354f52;
-    --color-tint: #cad2c5;
-    --color-muted: #6c757d;
-    --color-border: rgba(47, 62, 70, 0.15);
-    --color-surface: #ffffff;
-    --color-surface-alt: #f8f9fa;
-    --color-page-bg: #f3f6f4;
+       values, so a theme change happens here once instead of file-by-file. */
+    --color-primary: #B8462E;
+    --color-primary-hover: #8C2F1B;
+    --color-primary-ring: rgba(184, 70, 46, .28);
+    --color-ink: #1A1614;
+    --color-ink-soft: #4A3F37;
+    --color-muted: #8B7B6E;
+    --color-border: #D9CFC0;
+    --color-border-hover: #C9BBA3;
+    --color-surface: #FBF8F1;
+    --color-surface-alt: #ECE5D7;
+    --color-page-bg: #F4EFE6;
+    --color-tag-bg: #EFE2C2;
+    --color-tag-border: rgba(184, 146, 62, .4);
+    --color-tag-text: #6F5A23;
+    --color-star: #B8923E;
+
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-georgian: 'Noto Serif Georgian', serif;
+
+    --radius-sm: 8px;
+    --radius-lg: 14px;
 }
 
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: var(--font-body);
 }
 
 body {
     background-color: var(--color-page-bg);
+    color: var(--color-ink);
     min-height: 100vh;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
 }
 
 h1:focus {
@@ -30,17 +47,57 @@ h1:focus {
 }
 
 a, .btn-link {
+    color: var(--color-primary-hover);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+a:hover, .btn-link:hover {
     color: var(--color-primary);
 }
 
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
 .btn-primary {
-    color: #fff;
+    color: #FFF8F1;
     background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-primary-ring);
+.btn-outline-secondary {
+    color: var(--color-ink-soft);
+    border-color: var(--color-border);
+    background-color: transparent;
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--color-surface-alt);
+    border-color: var(--color-border-hover);
+    color: var(--color-ink);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.2rem var(--color-primary-ring);
+}
+
+.form-control, .form-select {
+    background-color: var(--color-page-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--color-page-bg);
+    border-color: var(--color-primary);
 }
 
 .content {
@@ -48,14 +105,16 @@ a, .btn-link {
 }
 
 .card {
+    background-color: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     box-shadow: none;
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .card:hover {
-    border-color: #dee2e6;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    border-color: var(--color-border-hover);
+    box-shadow: 0 1px 2px rgba(50, 40, 30, .06);
 }
 
 .valid.modified:not([type=checkbox]) {
@@ -68,6 +127,210 @@ a, .btn-link {
 
 .validation-message {
     color: red;
+}
+
+/* NavLink renders its own <a> that doesn't carry its parent component's Blazor
+   CSS-isolation scope attribute, so anything targeting it has to live in a
+   global stylesheet (not a scoped *.razor.css) or the rule silently never matches. */
+.navbar-nav .nav-link {
+    color: var(--color-ink-soft);
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.navbar-nav .nav-link.active {
+    background-color: var(--color-surface-alt);
+    color: var(--color-ink);
+}
+
+.navbar-nav .nav-link:hover {
+    background-color: var(--color-surface-alt);
+    color: var(--color-ink);
+}
+
+.nav-link-cta {
+    margin-left: 0.5rem;
+    background-color: var(--color-ink) !important;
+    color: var(--color-page-bg) !important;
+}
+
+.nav-link-cta:hover {
+    background-color: var(--color-primary-hover) !important;
+    color: var(--color-page-bg) !important;
+}
+
+.avatar-link {
+    display: inline-flex;
+}
+
+.site-footer a {
+    color: var(--color-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Brand lockup - "ჩამომ" (Georgian) + italic "Travel" - used in the nav, footer and auth side panels */
+.brand-lockup {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.brand-ka {
+    font-family: var(--font-georgian);
+    font-size: 1.35rem;
+    color: var(--color-ink);
+}
+
+.brand-en {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--color-primary);
+}
+
+.brand-lockup.on-dark .brand-ka {
+    color: var(--color-page-bg);
+}
+
+/* Shared "eyebrow" label - small-caps tag used above headings throughout the site */
+.page-eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    font-weight: 500;
+    color: var(--color-muted);
+    margin: 0 0 10px;
+}
+
+.empty-state-panel {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+}
+
+.empty-state-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.1;
+    margin: 0;
+}
+
+.empty-state-sub {
+    font-size: 16px;
+    color: var(--color-ink-soft);
+    margin-top: 10px;
+    max-width: 56ch;
+}
+
+/* Tag / status pills, e.g. "Popular" on a tour card */
+.tag-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--color-tag-bg);
+    border: 1px solid var(--color-tag-border);
+    color: var(--color-tag-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+/* Generic centered form card - used by the standalone registration pages */
+.form-panel {
+    max-width: 480px;
+    margin: 48px auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+}
+
+.form-panel h3 {
+    font-size: 1.9rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Split-panel layout shared by the Login and Register pages */
+.auth-shell {
+    max-width: 900px;
+    margin: 48px auto 96px;
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.auth-side {
+    flex: 1 1 300px;
+    min-width: 260px;
+    background: var(--color-ink);
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.auth-side-brand {
+    font-size: 1.1rem;
+}
+
+.auth-side-quote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--color-page-bg);
+}
+
+.auth-form-panel {
+    flex: 1 1 340px;
+    min-width: 280px;
+    padding: 44px 40px;
+}
+
+.auth-eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    font-weight: 500;
+    color: var(--color-muted);
+    margin: 0 0 6px;
+}
+
+.auth-heading {
+    margin: 0 0 6px;
+    font-size: 2rem;
+}
+
+.auth-subheading {
+    margin: 0 0 1.5rem;
+    color: var(--color-ink-soft);
+}
+
+.auth-switch {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+}
+
+@media (max-width: 700px) {
+    .auth-side {
+        display: none;
+    }
 }
 
 #blazor-error-ui {
