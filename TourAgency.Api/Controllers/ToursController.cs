@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Contracts.Requests.Tours;
+using TourAgency.Contracts.Responses.Common;
 using TourAgency.Contracts.Responses.Tours;
 
 namespace TourAgency.Api.Controllers
@@ -28,12 +29,45 @@ namespace TourAgency.Api.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public ActionResult<IEnumerable<TourSummaryResponse>> GetActiveTours()
+        public ActionResult<PagedResult<TourSummaryResponse>> GetActiveTours(int page = 1, int pageSize = 10) =>
+            Ok(BuildPagedResult(activeOnly: true, page, pageSize));
+
+        [HttpGet("all")]
+        public ActionResult<PagedResult<TourSummaryResponse>> GetAllTours(int page = 1, int pageSize = 10) =>
+            Ok(BuildPagedResult(activeOnly: false, page, pageSize));
+
+        [HttpPost("{id}/activate")]
+        public IActionResult ActivateTour(int id)
         {
-            var tours = _tourService.GetActiveTours();
+            _tourService.ActivateTour(id);
+            return NoContent();
+        }
 
+        [HttpPost("{id}/deactivate")]
+        public IActionResult DeactivateTour(int id)
+        {
+            _tourService.DeactivateTour(id);
+            return NoContent();
+        }
 
-            return Ok(tours.Select(t => new TourSummaryResponse
+        private PagedResult<TourSummaryResponse> BuildPagedResult(bool activeOnly, int page, int pageSize)
+        {
+            page = Math.Max(page, 1);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var (items, totalCount) = _tourService.GetTours(activeOnly, page, pageSize);
+
+            return new PagedResult<TourSummaryResponse>
+            {
+                Items = MapTours(items).ToList(),
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
+        private static IEnumerable<TourSummaryResponse> MapTours(IEnumerable<TourAgency.Entities.Entities.Tour> tours) =>
+            tours.Select(t => new TourSummaryResponse
             {
                 Id = t.Id,
                 Title = t.Title,
@@ -41,6 +75,7 @@ namespace TourAgency.Api.Controllers
                 StartDate = t.StartDate,
                 EndDate = t.EndDate,
                 Price = t.Price,
+                IsActive = t.IsActive,
                 Stops = t.TourDetails
                     .OrderBy(td => td.Sequence)
                     .Select(td => new TourStopResponse
@@ -52,7 +87,6 @@ namespace TourAgency.Api.Controllers
                         HotelName = td.Hotel?.Name
                     })
                     .ToList()
-            }));
-        }
+            });
     }
 }

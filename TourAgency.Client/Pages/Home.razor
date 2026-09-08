@@ -1,20 +1,11 @@
 @page "/"
 @using TourAgency.Contracts.Responses.Tours
 @inject TourAgency.Client.Services.ToursApiClient ToursApi
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <PageTitle>ჩამომTravel</PageTitle>
 
 <div class="hero">
-    <div class="hero-image-slot"></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-clouds">
-        <span class="hero-cloud hero-cloud-1"></span>
-        <span class="hero-cloud hero-cloud-2"></span>
-        <span class="hero-cloud hero-cloud-3"></span>
-        <span class="hero-wing"></span>
-    </div>
-    <div class="hero-image-caption">Placeholder layer - drop in real footage and it plays full-bleed behind the quote</div>
-
     <div class="hero-inner">
         <div class="hero-eyebrow">Est. 2014 · Tbilisi · Worldwide</div>
         <blockquote class="hero-title">The world is a book, and those who do not travel read only one page.</blockquote>
@@ -27,132 +18,92 @@
     </div>
 </div>
 
-<section id="search" class="search-section">
+<section class="featured-carousel-section">
+    <div class="featured-carousel-header">
+        <div class="featured-carousel-title"><span class="featured-carousel-badge">★</span> Featured tours</div>
+        <div class="featured-carousel-nav">
+            <button class="carousel-arrow-btn" @onclick="ScrollFeaturedLeft" aria-label="Scroll left">←</button>
+            <button class="carousel-arrow-btn" @onclick="ScrollFeaturedRight" aria-label="Scroll right">→</button>
+        </div>
+    </div>
+
+    <div class="featured-carousel-track" id="featured-carousel">
+        @foreach (var tour in FeaturedTours)
+        {
+            <div class="featured-card">
+                <div class="featured-card-image">
+                    <span class="tour-image-location">📍 @PrimaryDestination(tour)</span>
+                </div>
+                <div class="featured-card-body">
+                    <div class="featured-card-title">@tour.Title</div>
+                    <div class="featured-card-chips">
+                        <span class="tag-pill">🕒 @DurationDays(tour) days</span>
+                        <span class="tag-pill">📅 @tour.StartDate.ToString("MMM yyyy")</span>
+                    </div>
+                    <div class="featured-card-price">$@tour.Price.ToString("N0")</div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* <section id="search" class="search-section">
     <div class="page-eyebrow">Find your route</div>
     <h2 class="search-heading">@tours.Count routes are open for booking right now.</h2>
 
-    <div class="search-bar">
+    <form class="search-bar" @onsubmit="HandleSearch" @onsubmit:preventDefault="true">
         <div class="search-field">
             <label class="search-label">Destination</label>
-            <input class="form-control" placeholder="Where do you want to go?" @bind="searchDestination" />
+            <input class="form-control" placeholder="Where do you want to go?" 
+            @bind="searchDestination" @bind:event="oninput" @bind:after="HandleSearch"/>
         </div>
         <div class="search-field search-field-region">
             <label class="search-label">Region</label>
-            <select class="form-select" @bind="searchRegion">
-                @foreach (var region in RegionOptions)
+            <select class="form-select" @bind="searchRegion" @bind:after="HandleSearch">
+                @foreach (var region in regions)
                 {
                     <option value="@region">@region</option>
                 }
             </select>
         </div>
-        <button class="btn btn-primary search-btn" @onclick="HandleSearch">Search tours</button>
-    </div>
+        <button type="submit" class="btn btn-primary search-btn">Search tours</button>
+    </form>
 
     <div class="search-caption">@tours.Count tours currently open for booking</div>
-</section>
-
-<section id="tours" class="section">
-    <div class="section-header">
-        <h2 class="mb-0">On offer this season</h2>
-        <span class="text-muted">@tours.Count tours available</span>
-    </div>
-
-    @if (loadError is not null)
-    {
-        <p class="text-danger">@loadError</p>
-    }
-    else
-    {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-	        @foreach (var tour in tours)
-            {
-                <div class="col">
-		            <div class="card h-100 tour-card">
-			            <div class="tour-image">
-				            @if (FakeTag(tour.Id) is { } tag)
-				            {
-					            <span class="tag-pill">@tag</span>
-				            }
-				            <span class="tour-image-location">
-					            📍 @PrimaryDestination(tour)
-				            </span>
-			            </div>
-			            <div class="card-body d-flex flex-column">
-				            <h5 class="card-title">@tour.Title</h5>
-				            <p class="tour-route text-muted">@Route(tour)</p>
-				            <p class="card-text tour-description">@tour.Description</p>
-
-				            <div class="tour-meta">
-					            <span>📅 @tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</span>
-					            <span>🕒 @DurationDays(tour) days</span>
-				            </div>
-
-				            <div class="tour-rating">
-					            <span class="star">★</span> @FakeRating(tour.Id).ToString("0.0") <span class="text-muted">(@FakeReviews(tour.Id) reviews)</span>
-				            </div>
-
-				            <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
-					            <div>
-						            <div class="tour-price">$@tour.Price.ToString("N0")</div>
-						            <div class="text-muted small">per person</div>
-					            </div>
-					            <button class="btn btn-primary">Buy tour</button>
-				            </div>
-			            </div>
-		            </div>
-	            </div>
-            }
-        </div>
-    }
-</section>
+</section> *@
 
 @code {
 
-    private string searchDestination = "";
-    private string searchRegion = "All regions";
-    private string? loadError;
+	private string? loadError;
 
-    private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> tours = [];
+	// Shared by both the "On offer" grid and the featured carousel below - one
+	// fetch, no paging on the public Home page (paging lives in the Admin panel).
+	private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> allTours = [];
+	private IEnumerable<TourSummaryResponse> FeaturedTours => allTours.Where(t => t.Price > 1000);
 
-    private List<string> RegionOptions =>
-        new[] { "All regions" }
-            .Concat(tours
-                .SelectMany(t => t.Stops.Select(s => s.CountryName))
-                .Distinct()
-                .OrderBy(name => name))
-            .ToList();
-
-    private static void HandleSearch()
-    {
-        // Implement search functionality here
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            tours = await ToursApi.FetchActiveTours();
-        }
-        catch (Exception)
-        {
-            loadError = "Couldn't load tours right now.";
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			var result = await ToursApi.FetchActiveTours(page: 1, pageSize: 100);
+			allTours = result.Items;
 		}
-    }
+		catch (Exception)
+		{
+			loadError = "Couldn't load tours right now.";
+		}
+	}
 
-    private static string PrimaryDestination(TourSummaryResponse tour) =>
+	private Task ScrollFeaturedLeft() => JS.InvokeVoidAsync("scrollCarousel", "featured-carousel", -1).AsTask();
+
+	private Task ScrollFeaturedRight() => JS.InvokeVoidAsync("scrollCarousel", "featured-carousel", 1).AsTask();
+
+    private string PrimaryDestination(TourSummaryResponse tour) =>
         tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
 
-    private static string Route(TourSummaryResponse tour) =>
+    private string Route(TourSummaryResponse tour) =>
         string.Join(" → ", tour.Stops.Select(s => s.CityName));
 
-    private static int DurationDays(TourSummaryResponse tour) =>
+    private int DurationDays(TourSummaryResponse tour) =>
         (tour.EndDate.Date - tour.StartDate.Date).Days;
-
-    // The API doesn't store ratings, reviews or tags yet - these are deterministic
-    // placeholders (stable per tour id) purely so cards match the new design.
-    private static double FakeRating(int id) => 4.5 + id % 5 * 0.1;
-
-    private static int FakeReviews(int id) => 60 + id * 37 % 180;
-
-    private static string? FakeTag(int id) => id % 4 == 0 ? "Popular" : id % 7 == 0 ? "Editor's pick" : null;
 }

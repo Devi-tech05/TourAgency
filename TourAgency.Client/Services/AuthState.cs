@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.JSInterop;
+using System.Security.Claims;
 
 namespace TourAgency.Client.Services;
 
@@ -45,6 +46,20 @@ public class AuthState
         Role = null;
         FirstName = null;
         Changed?.Invoke();
+    }
+
+    public ClaimsPrincipal ToPrincipal()
+    {
+        if (!IsLoggedIn) return new ClaimsPrincipal(new ClaimsIdentity());
+
+        var identity = new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, Id.ToString()),
+            new Claim(ClaimTypes.Name, Username!),
+            new Claim(ClaimTypes.Role, Role!),
+            new Claim(ClaimTypes.GivenName, FirstName!),
+            ], authenticationType: "ApiCookie");
+        
+        return new ClaimsPrincipal(identity);
     }
 
     public bool IsLoggedIn => !string.IsNullOrEmpty(Username);

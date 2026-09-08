@@ -23,9 +23,15 @@ namespace TourAgency.Api.Controllers
         [HttpPost("register")]
         public async Task<ActionResult<UserIdResponse>> Register(RegisterRequest request)
         {
-            var userId = await _userService.RegisterAsync(request);
-
-            return Ok(new UserIdResponse { UserId = userId });
+            try
+            {
+                var userId = await _userService.RegisterAsync(request);
+                return Ok(new UserIdResponse { UserId = userId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
         }
 
         [HttpPost("login")]

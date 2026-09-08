@@ -1,6 +1,6 @@
 namespace TourAgency.Contracts.Requests.Users
 {
-    public record UserChangeRequest
+    public record UserProfileRequest
     {
         public required string FirstName { get; init; }
         public required string LastName { get; init; }

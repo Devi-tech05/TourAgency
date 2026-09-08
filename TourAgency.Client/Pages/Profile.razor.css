@@ -66,26 +66,6 @@
     border-radius: var(--radius-lg);
 }
 
-.profile-nav-item {
-    padding: 0.65rem 0.85rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    color: var(--color-ink-soft);
-    border: 1px solid transparent;
-}
-
-.profile-nav-item.active {
-    background: var(--color-page-bg);
-    border-color: var(--color-border-hover);
-    color: var(--color-ink);
-    font-weight: 500;
-}
-
-.profile-nav-item.disabled {
-    color: var(--color-muted);
-    cursor: default;
-}
-
 .profile-content {
     flex: 1 1 480px;
     min-width: 0;
@@ -147,6 +127,77 @@
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-page-bg);
+}
+
+.profile-placeholder {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+}
+
+/* Shared row shape for Account / Payment methods / Notifications / Privacy -
+   label + description on the left, a value/toggle/action on the right. */
+.profile-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-setting-row:last-of-type {
+    border-bottom: none;
+}
+
+.profile-setting-label {
+    font-weight: 500;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+}
+
+.profile-setting-desc {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-top: 0.15rem;
+}
+
+.profile-setting-value {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-ink-soft);
+    flex-shrink: 0;
+}
+
+.profile-toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-border);
+    border: none;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease;
+}
+
+.profile-toggle.on {
+    background: var(--color-primary);
+}
+
+.profile-toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: left 0.15s ease;
+}
+
+.profile-toggle.on .profile-toggle-knob {
+    left: 21px;
 }
 
 .profile-actions {

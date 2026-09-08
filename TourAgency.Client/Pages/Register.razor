@@ -1,5 +1,7 @@
 @page "/register"
 @inject TourAgency.Client.Services.AuthApiClient Api
+@inject TourAgency.Client.Services.AuthState Auth
+@inject NavigationManager Navigation
 
 <PageTitle>Register · ჩამომTravel</PageTitle>
 
@@ -28,6 +30,10 @@
             <div class="mb-3">
                 <label class="form-label">Personal ID</label>
                 <input class="form-control" @bind="personalId" placeholder="Personal ID" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Date of birth</label>
+                <input class="form-control" type="date" @bind="dob" />
             </div>
             <div class="mb-3">
                 <label class="form-label">Email</label>
@@ -65,6 +71,7 @@
     private string firstName = "";
     private string lastName = "";
     private string personalId = "";
+    private DateTime dob;
     private string email = "";
     private string phone = "";
     private string address = "";
@@ -81,12 +88,17 @@
                 FirstName = firstName,
                 LastName = lastName,
                 PersonalId = personalId,
+                DoB = dob,
                 Email = email,
                 Phone = phone,
                 Address = address,
                 Username = username,
                 Password = password
             });
+
+			var loginResult = await Api.LoginAsync(username, password);
+			Auth.SetSession(loginResult.Id, loginResult.Username, loginResult.Role, loginResult.FirstName);
+			Navigation.NavigateTo("/");
 
             message = "Registered successfully. You can log in now.";
         }

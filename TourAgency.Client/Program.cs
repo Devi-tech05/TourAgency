@@ -11,8 +11,8 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services
     .AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) })
     .AddScoped<AuthState>()
-    .AddScoped<CookieAuthenticationStateProvider>()
-    .AddScoped<AuthenticationStateProvider>(provider => provider.GetRequiredService<CookieAuthenticationStateProvider>())
+    .AddScoped<CookieAuthStateProvider>()
+    .AddScoped<AuthenticationStateProvider>(provider => provider.GetRequiredService<CookieAuthStateProvider>())
     .AddTransient<CredentialHandler>()
     .AddAuthorizationCore();
 
@@ -29,6 +29,12 @@ builder.Services.AddHttpClient<EmployeesApiClient>(client =>
     .AddHttpMessageHandler<CredentialHandler>();
 
 builder.Services.AddHttpClient<ToursApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5115/");
+})
+    .AddHttpMessageHandler<CredentialHandler>();
+
+builder.Services.AddHttpClient<UserApiClient>(client =>
 {
     client.BaseAddress = new Uri("http://localhost:5115/");
 })

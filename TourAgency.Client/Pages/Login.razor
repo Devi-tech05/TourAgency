@@ -56,12 +56,7 @@
 
             Auth.SetSession(result.Id, result.Username, result.Role, result.FirstName);
 
-            Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : result.Role switch
-            {
-                "Administrator" => "/admin",
-                "TravelAgent" => "/agent",
-                _ => "/customer"
-            });
+            Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
         }
         catch (Exception ex)
         {

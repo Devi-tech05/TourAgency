@@ -9,6 +9,8 @@ public interface IUserService : IBaseService<User>
 {
     Task<(Role Role, string Email, string FirstName)> GetRoleAndEmailAsync(int userId);
 
+    Task<(string FirstName, string LastName, string Email, string? Phone, string? Address, string? PersonalId, DateTime? DoB)> GetProfileAsync(int userId);
+
     Task<int> RegisterAsync(RegisterRequest request);
 
     Task<int> RegisterEmployeeAsync(CreateEmployeeRequest request, string role);
@@ -17,5 +19,5 @@ public interface IUserService : IBaseService<User>
 
     Task ChangePasswordAsync(int userId, PasswordRequest request);
 
-    Task ChangeProfileAsync(int userId, UserChangeRequest request);
+    Task ChangeProfileAsync(int userId, UserProfileRequest request);
 }

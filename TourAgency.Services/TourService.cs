@@ -201,5 +201,6 @@ public class TourService : BaseService<Tour>, ITourService
         }
     }
 
-    public IEnumerable<Tour> GetActiveTours() => _unitOfWork.TourRepository.GetActiveToursWithDetails();
+    public (IEnumerable<Tour> Items, int TotalCount) GetTours(bool activeOnly, int page, int pageSize) =>
+        _unitOfWork.TourRepository.GetToursWithDetails(activeOnly, page, pageSize);
 }

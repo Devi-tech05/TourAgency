@@ -39,11 +39,28 @@ public class UserService : BaseService<User>, IUserService
         throw new InvalidOperationException($"User with ID '{userId}' does not have an associated role.");
     }
 
+    public async Task<(string FirstName, string LastName, string Email, string? Phone, string? Address, string? PersonalId, DateTime? DoB)> GetProfileAsync(int userId)
+    {
+        var employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(userId);
+        if (employee is not null)
+            return (employee.FirstName, employee.LastName, employee.Contact.Email, employee.Contact.Phone, employee.Contact.Address, null, null);
+
+        var tourist = await _unitOfWork.TouristRepository.GetByIdAsync(userId);
+        if (tourist is not null)
+            return (tourist.FirstName, tourist.LastName, tourist.Contact.Email, tourist.Contact.Phone, tourist.Contact.Address, tourist.PersonalId, tourist.DoB);
+
+        throw new InvalidOperationException($"User with ID '{userId}' does not have an associated profile.");
+    }
+
     public async Task<int> RegisterAsync(RegisterRequest request)
     {
         var existing = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
         if (existing.Any())
             throw new InvalidOperationException($"Username '{request.Username}' is already taken.");
+
+        var existingPersonalId = await _unitOfWork.TouristRepository.QuaryAsync(t => t.PersonalId == request.PersonalId);
+        if (existingPersonalId.Any())
+            throw new InvalidOperationException($"Personal ID '{request.PersonalId}' is already registered.");
 
         var user = new User
         {
@@ -164,7 +181,7 @@ public class UserService : BaseService<User>, IUserService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    public async Task ChangeProfileAsync(int userId, UserChangeRequest request)
+    public async Task ChangeProfileAsync(int userId, UserProfileRequest request)
     {
         var tourist = await _unitOfWork.TouristRepository.GetByIdAsync(userId)
                       ?? throw new KeyNotFoundException($"Tourist profile for user '{userId}' was not found.");

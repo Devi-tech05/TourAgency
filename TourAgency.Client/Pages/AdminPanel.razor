@@ -1,20 +1,149 @@
-﻿@page "/admin"
+@page "/admin"
 @implements IDisposable
 @inject TourAgency.Client.Services.AuthState Auth
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
 @attribute [Authorize(Roles = "Administrator")]
 
 <PageTitle>Agency desk · ჩამომTravel</PageTitle>
 
 <div class="empty-state-panel">
     <p class="page-eyebrow">Internal</p>
-    <h1 class="empty-state-heading">Hello, Admin!</h1>
+    <h1 class="empty-state-heading mb-4">Agency desk</h1>
+
+    @if (loadError is not null)
+    {
+        <p class="text-danger">@loadError</p>
+    }
+    else
+    {
+        <div class="admin-stats">
+            <div class="admin-stat">
+                <div class="admin-stat-value">@totalCount</div>
+                <div class="admin-stat-label">Total tours</div>
+            </div>
+            <div class="admin-stat">
+                <div class="admin-stat-value">@tours.Count(t => t.IsActive)</div>
+                <div class="admin-stat-label">Active on this page</div>
+            </div>
+            <div class="admin-stat">
+                <div class="admin-stat-value">@tours.Count(t => !t.IsActive)</div>
+                <div class="admin-stat-label">Inactive on this page</div>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="table admin-table">
+                <thead>
+                    <tr>
+                        <th>Tour</th>
+                        <th>Dates</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tour in tours)
+                    {
+                        <tr>
+                            <td>
+                                <div class="admin-table-title">@tour.Title</div>
+                                <div class="admin-table-route">@Route(tour)</div>
+                            </td>
+                            <td>@tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</td>
+                            <td>$@tour.Price.ToString("N0")</td>
+                            <td>
+                                <span class="status-pill @(tour.IsActive ? "status-active" : "status-inactive")">
+                                    @(tour.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                @if (tour.IsActive)
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => ToggleTour(tour)">Deactivate</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-primary btn-sm" @onclick="() => ToggleTour(tour)">Activate</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-pagination">
+            <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage <= 1)" @onclick="PreviousPage">Previous</button>
+            <span class="admin-pagination-label">Page @currentPage of @Math.Max(totalPages, 1)</span>
+            <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage >= totalPages)" @onclick="NextPage">Next</button>
+        </div>
+    }
 </div>
 
 @code {
-    protected override void OnInitialized()
+    private const int PageSize = 10;
+
+    private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> tours = [];
+    private int currentPage = 1;
+    private int totalCount;
+    private int totalPages;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync()
     {
         Auth.Changed += StateHasChanged;
+        await LoadTours();
     }
+
+    private async Task LoadTours()
+    {
+        try
+        {
+            var result = await ToursApi.FetchAllTours(currentPage, PageSize);
+            tours = result.Items;
+            totalCount = result.TotalCount;
+            totalPages = result.TotalPages;
+        }
+        catch (Exception)
+        {
+            loadError = "Couldn't load tours right now.";
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (currentPage <= 1) return;
+        currentPage--;
+        await LoadTours();
+    }
+
+    private async Task NextPage()
+    {
+        if (currentPage >= totalPages) return;
+        currentPage++;
+        await LoadTours();
+    }
+
+    private async Task ToggleTour(TourAgency.Contracts.Responses.Tours.TourSummaryResponse tour)
+    {
+        try
+        {
+            if (tour.IsActive)
+                await ToursApi.DeactivateTourAsync(tour.Id);
+            else
+                await ToursApi.ActivateTourAsync(tour.Id);
+
+            await LoadTours();
+        }
+        catch (Exception)
+        {
+            loadError = "Couldn't update that tour right now.";
+        }
+    }
+
+    private static string Route(TourAgency.Contracts.Responses.Tours.TourSummaryResponse tour) =>
+        string.Join(" → ", tour.Stops.OrderBy(s => s.Sequence).Select(s => s.CityName));
 
     public void Dispose()
     {

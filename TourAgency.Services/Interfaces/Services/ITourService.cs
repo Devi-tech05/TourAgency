@@ -14,5 +14,5 @@ public interface ITourService : IBaseService<Tour>
     Task<IEnumerable<Tour>> SearchToursAsync(string destination, DateTime? startDate, DateTime? endDate);
     IEnumerable<TourDetails> GetTourDetails(int id);
     Task<IEnumerable<TourDetails>> GetTourDetailsAsync(int id);
-    IEnumerable<Tour> GetActiveTours();
+    (IEnumerable<Tour> Items, int TotalCount) GetTours(bool activeOnly, int page, int pageSize);
 }

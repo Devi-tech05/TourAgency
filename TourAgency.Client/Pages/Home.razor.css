@@ -294,3 +294,136 @@
     font-weight: 500;
     color: var(--color-ink);
 }
+
+.featured-carousel-section {
+    margin-bottom: 2.5rem;
+}
+
+.featured-carousel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.featured-carousel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--color-ink);
+}
+
+.featured-carousel-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #FFF8F1;
+    font-size: 0.9rem;
+}
+
+.featured-carousel-nav {
+    display: flex;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.carousel-arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.carousel-arrow-btn:hover {
+    background: var(--color-surface-alt);
+    border-color: var(--color-border-hover);
+}
+
+.featured-carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+}
+
+.featured-carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.featured-card {
+    /* Card width is computed so exactly N cards fill the track's visible width -
+       not a fixed px - which is what lets the JS scroll-by-clientWidth logic
+       reveal a whole new set with no overlap. Keep these two in sync with the
+       card counts below (5 / 4 / 3). */
+    flex: 0 0 calc((100% - 4 * 1.25rem) / 5);
+    min-width: 0;
+    scroll-snap-align: start;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+@media (max-width: 991px) {
+    .featured-card {
+        flex-basis: calc((100% - 3 * 1.25rem) / 4);
+    }
+}
+
+@media (max-width: 699px) {
+    .featured-card {
+        flex-basis: calc((100% - 2 * 1.25rem) / 3);
+    }
+}
+
+.featured-card-image {
+    height: 130px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.6rem;
+    background: linear-gradient(160deg, #ECE5D7 0%, #D9CFC0 100%);
+}
+
+.featured-card-body {
+    padding: 0.9rem 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.featured-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.featured-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.featured-card-price {
+    margin-top: 0.15rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--color-ink);
+}

@@ -1,6 +1,10 @@
 @page "/profile"
+@page "/profile_{Section}"
 @attribute [Authorize]
+@implements IDisposable
 @inject TourAgency.Client.Services.AuthState Auth
+@inject TourAgency.Client.Services.UserApiClient UserApi
+@inject NavigationManager Navigation
 
 <PageTitle>Profile · ჩამომTravel</PageTitle>
 
@@ -13,78 +17,245 @@
         </div>
 
         <nav class="profile-nav">
-            <span class="profile-nav-item active">Personal details</span>
-            <span class="profile-nav-item disabled">Travel preferences</span>
-            <span class="profile-nav-item disabled">Payment methods</span>
-            <span class="profile-nav-item disabled">Notifications</span>
-            <span class="profile-nav-item disabled">Privacy</span>
+            <NavLink class="profile-nav-item" href="/profile">Account</NavLink>
+            <NavLink class="profile-nav-item" href="/profile_personal-details">Personal details</NavLink>
+            <NavLink class="profile-nav-item" href="/profile_travel-preferences">Travel preferences</NavLink>
+            <NavLink class="profile-nav-item" href="/profile_payment-methods">Payment methods</NavLink>
+            <NavLink class="profile-nav-item" href="/profile_notifications">Notifications</NavLink>
+            <NavLink class="profile-nav-item" href="/profile_privacy">Privacy</NavLink>
         </nav>
     </aside>
 
     <section class="profile-content">
         <p class="profile-eyebrow">Account</p>
-        <h2 class="profile-heading">Personal details</h2>
+        <h2 class="profile-heading">@SectionHeading</h2>
 
-        <div class="profile-form-row">
-            <div class="profile-field">
-                <label class="form-label">First name</label>
-                <input class="form-control" @bind="firstName" />
-            </div>
-            <div class="profile-field">
-                <label class="form-label">Last name</label>
-                <input class="form-control" @bind="lastName" />
-            </div>
-        </div>
-
-        <div class="profile-form-row">
-            <div class="profile-field">
-                <label class="form-label">Email</label>
-                <input class="form-control" @bind="email" />
-            </div>
-            <div class="profile-field">
-                <label class="form-label">Phone</label>
-                <input class="form-control" @bind="phone" />
-            </div>
-        </div>
-
-        <hr />
-
-        <h6 class="profile-subheading">Travel preferences</h6>
-        <div class="profile-chips">
-            @foreach (var pref in preferences)
-            {
-                <button type="button"
-                        class="profile-chip @(selectedPreferences.Contains(pref) ? "selected" : "")"
-                        @onclick="() => TogglePreference(pref)">
-                    @pref
-                </button>
-            }
-        </div>
-
-        <div class="profile-actions">
-            <button type="button" class="btn btn-outline-secondary" @onclick="Cancel">Cancel</button>
-            <button type="button" class="btn btn-primary" @onclick="Save">Save changes</button>
-        </div>
-
-        @if (!string.IsNullOrEmpty(message))
+        @if (NormilizedSection == "")
         {
-            <p class="mt-3 mb-0 text-muted">@message</p>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Username</div>
+                    <div class="profile-setting-desc">Used to log in - can't be changed.</div>
+                </div>
+                <div class="profile-setting-value">@Auth.Username</div>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Role</div>
+                    <div class="profile-setting-desc">Your account type on ჩამომTravel.</div>
+                </div>
+                <div class="profile-setting-value">@Auth.Role</div>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Email</div>
+                    <div class="profile-setting-desc">Used for booking confirmations.</div>
+                </div>
+                <div class="profile-setting-value">@email</div>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Personal details</div>
+                    <div class="profile-setting-desc">Name, date of birth, address and contact info.</div>
+                </div>
+                <a href="/profile_personal-details">Manage</a>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Travel preferences</div>
+                    <div class="profile-setting-desc">What guides and agents tailor your trips around.</div>
+                </div>
+                <a href="/profile_travel-preferences">Manage</a>
+            </div>
+        }
+        else if (NormilizedSection == "personal-details")
+        {
+            <div class="profile-form-row">
+                <div class="profile-field">
+                    <label class="form-label">First name</label>
+                    <input class="form-control" @bind="firstName" />
+                </div>
+                <div class="profile-field">
+                    <label class="form-label">Last name</label>
+                    <input class="form-control" @bind="lastName" />
+                </div>
+            </div>
+
+            <div class="profile-form-row">
+                <div class="profile-field">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" @bind="email" />
+                </div>
+                <div class="profile-field">
+                    <label class="form-label">Phone</label>
+                    <input class="form-control" @bind="phone" />
+                </div>
+            </div>
+
+            <div class="profile-form-row">
+                <div class="profile-field">
+                    <label class="form-label">Personal ID</label>
+                    <input class="form-control" @bind="personalId" />
+                </div>
+                <div class="profile-field">
+                    <label class="form-label">Date of birth</label>
+                    <input class="form-control" type="date" @bind="dateOfBirth" />
+                </div>
+            </div>
+
+            <div class="profile-form-row">
+                <div class="profile-field">
+                    <label class="form-label">Address</label>
+                    <input class="form-control" @bind="address" />
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="button" class="btn btn-outline-secondary" @onclick="Cancel">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="Save">Save changes</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <p class="mt-3 mb-0 text-muted">@message</p>
+            }
+        }
+        else if (NormilizedSection == "travel-preferences")
+        {
+            <div class="profile-chips">
+                @foreach (var pref in preferences)
+                {
+                    <button type="button"
+                            class="profile-chip @(selectedPreferences.Contains(pref) ? "selected" : "")"
+                            @onclick="() => TogglePreference(pref)">
+                        @pref
+                    </button>
+                }
+            </div>
+        }
+        else if (NormilizedSection == "payment-methods")
+        {
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Visa •••• 4242</div>
+                    <div class="profile-setting-desc">Expires 08/28</div>
+                </div>
+                <span class="tag-pill">Default</span>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Mastercard •••• 9981</div>
+                    <div class="profile-setting-desc">Expires 03/27</div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm">Remove</button>
+            </div>
+            <button type="button" class="btn btn-outline-secondary mt-3">+ Add payment method</button>
+            <p class="profile-placeholder mt-3">These are example cards - payment storage isn't connected to a real processor yet.</p>
+        }
+        else if (NormilizedSection == "notifications")
+        {
+            @foreach (var setting in notificationSettings)
+            {
+                <div class="profile-setting-row">
+                    <div>
+                        <div class="profile-setting-label">@setting.Label</div>
+                        <div class="profile-setting-desc">@setting.Description</div>
+                    </div>
+                    <button type="button"
+                            class="profile-toggle @(enabledNotifications.Contains(setting.Key) ? "on" : "")"
+                            @onclick="() => ToggleNotification(setting.Key)"
+                            aria-label="@setting.Label">
+                        <span class="profile-toggle-knob"></span>
+                    </button>
+                </div>
+            }
+        }
+        else if (NormilizedSection == "privacy")
+        {
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Two-factor authentication</div>
+                    <div class="profile-setting-desc">Adds a code step when logging in from a new device.</div>
+                </div>
+                <button type="button" class="profile-toggle @(twoFactorEnabled ? "on" : "")" @onclick="ToggleTwoFactor" aria-label="Two-factor authentication">
+                    <span class="profile-toggle-knob"></span>
+                </button>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Share trip activity</div>
+                    <div class="profile-setting-desc">Let travel agents see past tours to suggest new ones.</div>
+                </div>
+                <button type="button" class="profile-toggle @(shareActivity ? "on" : "")" @onclick="ToggleShareActivity" aria-label="Share trip activity">
+                    <span class="profile-toggle-knob"></span>
+                </button>
+            </div>
+            <div class="profile-setting-row">
+                <div>
+                    <div class="profile-setting-label">Download my data</div>
+                    <div class="profile-setting-desc">Get a copy of everything linked to your account.</div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm">Request</button>
+            </div>
         }
     </section>
 </div>
 
 @code {
-    // Only FirstName/Username come from the real logged-in session (AuthState).
-    // LastName/Email/Phone/preferences aren't stored anywhere server-side yet -
-    // they're local, editable placeholders until a real "update profile"
-    // endpoint (and the matching User/Tourist fields) exist. Save() below is a
-    // no-op stub for exactly that reason - wire it up once that endpoint exists.
 
+    private TourAgency.Contracts.Responses.Users.UserProfileResponse? profile;
     private string firstName = "";
     private string lastName = "";
     private string email = "";
     private string phone = "";
+    private string personalId = "";
+    private DateTime? dateOfBirth;
+    private string address = "";
     private string? message;
+
+    [Parameter]
+    public string? Section { get; set; }
+
+    private static readonly HashSet<string> ValidSection = new(StringComparer.OrdinalIgnoreCase)
+    {
+       "personal-details", "travel-preferences", "payment-methods", "notifications", "privacy"
+    };
+
+    private string NormilizedSection =>
+		Section is not null && ValidSection.Contains(Section) ? Section.ToLowerInvariant() : "";
+
+    private string SectionHeading => NormilizedSection switch
+    {
+        "personal-details" => "Personal details",
+        "travel-preferences" => "Travel preferences",
+        "payment-methods" => "Payment methods",
+        "notifications" => "Notifications",
+        "privacy" => "Privacy",
+        _ => "Account"
+    };
+
+    private static readonly (string Key, string Label, string Description)[] notificationSettings =
+    [
+        ("bookings", "Booking updates", "Confirmations, changes and reminders for your trips."),
+        ("price-drops", "Price drops", "Alerts when a saved tour's price falls."),
+        ("marketing", "Marketing emails", "Seasonal offers and new destinations."),
+        ("sms", "SMS alerts", "Text messages for time-sensitive updates.")
+    ];
+
+    private readonly HashSet<string> enabledNotifications = new(StringComparer.Ordinal) { "bookings", "price-drops" };
+
+    private bool twoFactorEnabled = true;
+    private bool shareActivity;
+
+    private void ToggleNotification(string key)
+    {
+        if (!enabledNotifications.Remove(key))
+            enabledNotifications.Add(key);
+    }
+
+    private void ToggleTwoFactor() => twoFactorEnabled = !twoFactorEnabled;
+
+    private void ToggleShareActivity() => shareActivity = !shareActivity;
 
     private static readonly string[] preferences =
     [
@@ -104,9 +275,52 @@
         !string.IsNullOrEmpty(Auth.FirstName) ? Auth.FirstName[..1].ToUpperInvariant() :
         !string.IsNullOrEmpty(Auth.Username) ? Auth.Username[..1].ToUpperInvariant() : "?";
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        firstName = Auth.FirstName ?? "";
+        Auth.Changed += OnAuthChanged;
+
+        if (RedirectAdminToPanel())
+        {
+            return;
+        }
+
+        profile = await UserApi.GetMyProfileAsync();
+        ApplyProfile();
+    }
+
+    private bool RedirectAdminToPanel()
+    {
+        if (Auth.Role != "Administrator")
+        {
+            return false;
+        }
+
+        Navigation.NavigateTo("/admin");
+        return true;
+    }
+
+    private void OnAuthChanged()
+    {
+        if (!RedirectAdminToPanel())
+        {
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        Auth.Changed -= OnAuthChanged;
+    }
+
+    private void ApplyProfile()
+    {
+        firstName = profile?.FirstName ?? Auth.FirstName ?? "";
+        lastName = profile?.LastName ?? "";
+        email = profile?.Email ?? "";
+        phone = profile?.Phone ?? "";
+        personalId = profile?.PersonalId ?? "";
+        dateOfBirth = profile?.DoB;
+        address = profile?.Address ?? "";
     }
 
     private void TogglePreference(string pref)
@@ -117,16 +331,12 @@
 
     private void Cancel()
     {
-        firstName = Auth.FirstName ?? "";
-        lastName = "";
-        email = "";
-        phone = "";
+        ApplyProfile();
         message = null;
     }
 
     private void Save()
     {
-        // TODO: call a real "update profile" endpoint once one exists.
-        message = "Saved locally - not yet connected to the server.";
+        
     }
 }

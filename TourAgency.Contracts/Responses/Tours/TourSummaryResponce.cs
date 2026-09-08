@@ -8,6 +8,7 @@ public sealed record TourSummaryResponse
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public decimal Price { get; set; }
+    public bool IsActive { get; set; }
     public List<TourStopResponse> Stops { get; set; } = [];
 }
 

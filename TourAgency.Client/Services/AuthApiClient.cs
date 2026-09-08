@@ -31,7 +31,11 @@ public class AuthApiClient
     {
         var response = await _http.PostAsJsonAsync("api/auth/register", request);
 
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            var message = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "Registration failed." : message);
+        }
     }
 
     public async Task<LoginResponse?> GetCurrentUserAsync()

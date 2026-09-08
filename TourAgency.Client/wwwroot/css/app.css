@@ -410,3 +410,27 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.profile-nav-item {
+    display: block;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile-nav-item:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-border-hover);
+    color: var(--color-ink);
+}
+
+.profile-nav-item.active {
+    background: var(--color-page-bg);
+    border-color: var(--color-border-hover);
+    color: var(--color-ink);
+    font-weight: 500;
+}
