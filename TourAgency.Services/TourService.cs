@@ -203,4 +203,9 @@ public class TourService : BaseService<Tour>, ITourService
 
     public (IEnumerable<Tour> Items, int TotalCount) GetTours(bool activeOnly, int page, int pageSize) =>
         _unitOfWork.TourRepository.GetToursWithDetails(activeOnly, page, pageSize);
+
+    public (IEnumerable<Tour> Items, int TotalCount) SearchToursPaged(
+        string? query, string? region, decimal? maxPrice, int? minDays, int? maxDays,
+        int? month, double? minRating, string? sortBy, int page, int pageSize) =>
+        _unitOfWork.TourRepository.SearchTours(query, region, maxPrice, minDays, maxDays, month, minRating, sortBy, page, pageSize);
 }

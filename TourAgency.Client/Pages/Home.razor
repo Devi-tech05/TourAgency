@@ -12,7 +12,7 @@
         <div class="hero-attribution">— Saint Augustine</div>
 
         <div class="hero-actions">
-            <a href="#tours" class="btn btn-primary">Explore now</a>
+            <a href="tours" class="btn btn-primary">Explore now</a>
             <a href="#search" class="btn btn-outline-light">Browse this season</a>
         </div>
     </div>
@@ -46,31 +46,6 @@
         }
     </div>
 </section>
-
-@* <section id="search" class="search-section">
-    <div class="page-eyebrow">Find your route</div>
-    <h2 class="search-heading">@tours.Count routes are open for booking right now.</h2>
-
-    <form class="search-bar" @onsubmit="HandleSearch" @onsubmit:preventDefault="true">
-        <div class="search-field">
-            <label class="search-label">Destination</label>
-            <input class="form-control" placeholder="Where do you want to go?" 
-            @bind="searchDestination" @bind:event="oninput" @bind:after="HandleSearch"/>
-        </div>
-        <div class="search-field search-field-region">
-            <label class="search-label">Region</label>
-            <select class="form-select" @bind="searchRegion" @bind:after="HandleSearch">
-                @foreach (var region in regions)
-                {
-                    <option value="@region">@region</option>
-                }
-            </select>
-        </div>
-        <button type="submit" class="btn btn-primary search-btn">Search tours</button>
-    </form>
-
-    <div class="search-caption">@tours.Count tours currently open for booking</div>
-</section> *@
 
 @code {
 

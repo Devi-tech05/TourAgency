@@ -21,9 +21,11 @@ public class OrderService : BaseService<Order>, IOrderService
     {
         var tourist = _unitOfWork.TouristRepository.GetById(order.TouristId)
             ?? throw new InvalidOperationException($"Tourist with id {order.TouristId} was not found.");
-
-        var travelAgent = _unitOfWork.TravelAgentRepository.GetById(order.EmployeeId)
-            ?? throw new InvalidOperationException($"Travel agent with id {order.EmployeeId} was not found.");
+       
+        var travelAgent = order.EmployeeId.HasValue
+            ? _unitOfWork.TravelAgentRepository.GetById(order.EmployeeId.Value)
+                ?? throw new InvalidOperationException($"Travel agent with id {order.EmployeeId} was not found.")
+            : null;
 
         var tour = _unitOfWork.TourRepository.GetById(order.TourId)
             ?? throw new InvalidOperationException($"Tour with id {order.TourId} was not found.");

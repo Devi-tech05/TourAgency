@@ -36,6 +36,26 @@ namespace TourAgency.Api.Controllers
         public ActionResult<PagedResult<TourSummaryResponse>> GetAllTours(int page = 1, int pageSize = 10) =>
             Ok(BuildPagedResult(activeOnly: false, page, pageSize));
 
+        [HttpGet("search")]
+        [AllowAnonymous]
+        public ActionResult<PagedResult<TourSummaryResponse>> SearchTours([FromQuery] TourSearchRequest request)
+        {
+            var page = Math.Max(request.Page, 1);
+            var pageSize = Math.Clamp(request.PageSize, 1, 100);
+
+            var (items, totalCount) = _tourService.SearchToursPaged(
+                request.Query, request.Region, request.MaxPrice, request.MinDays, request.MaxDays,
+                request.Month, request.MinRating, request.Sort, page, pageSize);
+
+            return Ok(new PagedResult<TourSummaryResponse>
+            {
+                Items = MapTours(items).ToList(),
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            });
+        }
+
         [HttpPost("{id}/activate")]
         public IActionResult ActivateTour(int id)
         {

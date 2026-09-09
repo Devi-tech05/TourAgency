@@ -21,14 +21,28 @@ public sealed class OrdersController : ControllerBase
     [HttpPost]
     public ActionResult<OrderResponse> Create(OrderRequest request)
     {
-        var order = _orderService.OrderTour(request);
-        return Ok(new OrderResponse { Id = order.Id, Status = order.Status, TotalPrice = order.TotalPrice });
+        try
+        {
+            var order = _orderService.OrderTour(request);
+            return Ok(new OrderResponse { Id = order.Id, Status = order.Status, TotalPrice = order.TotalPrice });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
     }
 
     [HttpDelete("{id:int}")]
     public IActionResult Cancel(int id)
     {
-        _orderService.CancelOrder(new DeleteOrderRequest { Id = id });
-        return NoContent();
+        try
+        {
+            _orderService.CancelOrder(new DeleteOrderRequest { Id = id });
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
     }
 }

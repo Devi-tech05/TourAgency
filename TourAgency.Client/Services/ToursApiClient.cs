@@ -31,6 +31,30 @@ namespace TourAgency.Client.Services
             return await response.Content.ReadFromJsonAsync<PagedResult<TourSummaryResponse>>() ?? new PagedResult<TourSummaryResponse>();
         }
 
+#pragma warning disable S107
+        public async Task<PagedResult<TourSummaryResponse>> FetchFilteredTours(
+            string? query, string? region, decimal? maxPrice, int? minDays, int? maxDays,
+            int? month, double? minRating, string? sort, int page = 1, int pageSize = 10)
+#pragma warning restore S107
+        {
+            var queryString = new List<string> { $"page={page}", $"pageSize={pageSize}" };
+
+            if (!string.IsNullOrWhiteSpace(query)) queryString.Add($"query={Uri.EscapeDataString(query)}");
+            if (!string.IsNullOrWhiteSpace(region)) queryString.Add($"region={Uri.EscapeDataString(region)}");
+            if (maxPrice.HasValue) queryString.Add($"maxPrice={maxPrice.Value}");
+            if (minDays.HasValue) queryString.Add($"minDays={minDays.Value}");
+            if (maxDays.HasValue) queryString.Add($"maxDays={maxDays.Value}");
+            if (month.HasValue) queryString.Add($"month={month.Value}");
+            if (minRating.HasValue) queryString.Add($"minRating={minRating.Value}");
+            if (!string.IsNullOrWhiteSpace(sort)) queryString.Add($"sort={Uri.EscapeDataString(sort)}");
+
+            var response = await _http.GetAsync($"api/tours/search?{string.Join("&", queryString)}");
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<PagedResult<TourSummaryResponse>>() ?? new PagedResult<TourSummaryResponse>();
+        }
+
         public async Task ActivateTourAsync(int id)
         {
             var response = await _http.PostAsync($"api/tours/{id}/activate", null);
