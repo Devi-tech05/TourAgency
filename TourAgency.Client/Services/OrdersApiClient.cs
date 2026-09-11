@@ -25,5 +25,25 @@ namespace TourAgency.Client.Services
 
             return (await response.Content.ReadFromJsonAsync<OrderResponse>())!;
         }
+
+        public async Task<List<OrderSummaryResponse>> GetMyOrdersAsync()
+        {
+            var response = await _http.GetAsync("api/orders/mine");
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<List<OrderSummaryResponse>>() ?? [];
+        }
+
+        public async Task CancelOrderAsync(int id)
+        {
+            var response = await _http.DeleteAsync($"api/orders/{id}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "Couldn't delete that booking." : message);
+            }
+        }
     }
 }

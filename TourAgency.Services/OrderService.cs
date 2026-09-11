@@ -19,9 +19,12 @@ public class OrderService : BaseService<Order>, IOrderService
 
     public Order OrderTour(OrderRequest order)
     {
+        if (order.TravelerCount < 1)
+            throw new InvalidOperationException("Traveler count must be at least 1.");
+
         var tourist = _unitOfWork.TouristRepository.GetById(order.TouristId)
             ?? throw new InvalidOperationException($"Tourist with id {order.TouristId} was not found.");
-       
+
         var travelAgent = order.EmployeeId.HasValue
             ? _unitOfWork.TravelAgentRepository.GetById(order.EmployeeId.Value)
                 ?? throw new InvalidOperationException($"Travel agent with id {order.EmployeeId} was not found.")
@@ -33,7 +36,8 @@ public class OrderService : BaseService<Order>, IOrderService
         var newOrder = new Order
         {
             OrderDate = DateTime.UtcNow,
-            TotalPrice = tour.Price,
+            TotalPrice = tour.Price * order.TravelerCount,
+            TravelerCount = order.TravelerCount,
             Status = OrderStatus.Pending,
             Tourist = tourist,
             TravelAgent = travelAgent,
@@ -63,4 +67,7 @@ public class OrderService : BaseService<Order>, IOrderService
         _unitOfWork.OrderRepository.Update(existingOrder);
         _unitOfWork.SaveChanges();
     }
+
+    public async Task<IEnumerable<Order>> GetOrdersForTouristAsync(int touristId) =>
+        await _unitOfWork.OrderRepository.GetByTouristIdAsync(touristId);
 }

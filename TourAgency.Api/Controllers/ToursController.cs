@@ -4,6 +4,7 @@ using TourAgency.Services.Interfaces.Services;
 using TourAgency.Contracts.Requests.Tours;
 using TourAgency.Contracts.Responses.Common;
 using TourAgency.Contracts.Responses.Tours;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace TourAgency.Api.Controllers
 {
@@ -35,6 +36,41 @@ namespace TourAgency.Api.Controllers
         [HttpGet("all")]
         public ActionResult<PagedResult<TourSummaryResponse>> GetAllTours(int page = 1, int pageSize = 10) =>
             Ok(BuildPagedResult(activeOnly: false, page, pageSize));
+
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<TourSummaryResponse>> GetTourById(int id)
+        {
+            var tour = await _tourService.GetByIdAsync(id);
+            if (tour == null)
+            {
+                return NotFound();
+            }
+
+            var tourDetails = await _tourService.GetTourDetailsAsync(id);
+
+            return Ok(new TourSummaryResponse
+            {
+                Id = tour.Id,
+                Title = tour.Title,
+                Description = tour.Description,
+                StartDate = tour.StartDate,
+                EndDate = tour.EndDate,
+                Price = tour.Price,
+                IsActive = tour.IsActive,
+                Stops = tourDetails
+                    .OrderBy(td => td.Sequence)
+                    .Select(td => new TourStopResponse
+                    {
+                        Days = td.Days,
+                        Sequence = td.Sequence,
+                        CityName = td.City.Name,
+                        CountryName = td.City.Country.Name,
+                        HotelName = td.Hotel?.Name
+                    })
+                    .ToList()
+            });
+        }
 
         [HttpGet("search")]
         [AllowAnonymous]

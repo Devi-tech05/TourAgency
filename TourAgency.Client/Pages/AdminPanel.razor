@@ -2,6 +2,10 @@
 @implements IDisposable
 @inject TourAgency.Client.Services.AuthState Auth
 @inject TourAgency.Client.Services.ToursApiClient ToursApi
+@inject TourAgency.Client.Services.CustomersApiClient CustomersApi
+@inject TourAgency.Client.Services.AgentsApiClient AgentsApi
+@inject TourAgency.Client.Services.OrdersApiClient OrdersApi
+@inject Microsoft.JSInterop.IJSRuntime JS
 @attribute [Authorize(Roles = "Administrator")]
 
 <PageTitle>Agency desk · ჩამომTravel</PageTitle>
@@ -10,79 +14,243 @@
     <p class="page-eyebrow">Internal</p>
     <h1 class="empty-state-heading mb-4">Agency desk</h1>
 
-    @if (loadError is not null)
-    {
-        <p class="text-danger">@loadError</p>
-    }
-    else
-    {
-        <div class="admin-stats">
-            <div class="admin-stat">
-                <div class="admin-stat-value">@totalCount</div>
-                <div class="admin-stat-label">Total tours</div>
-            </div>
-            <div class="admin-stat">
-                <div class="admin-stat-value">@tours.Count(t => t.IsActive)</div>
-                <div class="admin-stat-label">Active on this page</div>
-            </div>
-            <div class="admin-stat">
-                <div class="admin-stat-value">@tours.Count(t => !t.IsActive)</div>
-                <div class="admin-stat-label">Inactive on this page</div>
-            </div>
-        </div>
+    <div class="admin-tabs">
+        <button type="button" class="admin-tab @(activeTab == AdminTab.Tours ? "active" : "")" @onclick="() => SetTab(AdminTab.Tours)">Tours</button>
+        <button type="button" class="admin-tab @(activeTab == AdminTab.Customers ? "active" : "")" @onclick="() => SetTab(AdminTab.Customers)">Customers</button>
+        <button type="button" class="admin-tab @(activeTab == AdminTab.Agents ? "active" : "")" @onclick="() => SetTab(AdminTab.Agents)">Agents</button>
+    </div>
 
-        <div class="admin-table-wrap">
-            <table class="table admin-table">
-                <thead>
-                    <tr>
-                        <th>Tour</th>
-                        <th>Dates</th>
-                        <th>Price</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var tour in tours)
-                    {
+    @if (activeTab == AdminTab.Tours)
+    {
+        @if (loadError is not null)
+        {
+            <p class="text-danger">@loadError</p>
+        }
+        else
+        {
+            <div class="admin-stats">
+                <div class="admin-stat">
+                    <div class="admin-stat-value">@totalCount</div>
+                    <div class="admin-stat-label">Total tours</div>
+                </div>
+                <div class="admin-stat">
+                    <div class="admin-stat-value">@tours.Count(t => t.IsActive)</div>
+                    <div class="admin-stat-label">Active on this page</div>
+                </div>
+                <div class="admin-stat">
+                    <div class="admin-stat-value">@tours.Count(t => !t.IsActive)</div>
+                    <div class="admin-stat-label">Inactive on this page</div>
+                </div>
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="table admin-table">
+                    <thead>
                         <tr>
-                            <td>
-                                <div class="admin-table-title">@tour.Title</div>
-                                <div class="admin-table-route">@Route(tour)</div>
-                            </td>
-                            <td>@tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</td>
-                            <td>$@tour.Price.ToString("N0")</td>
-                            <td>
-                                <span class="status-pill @(tour.IsActive ? "status-active" : "status-inactive")">
-                                    @(tour.IsActive ? "Active" : "Inactive")
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                @if (tour.IsActive)
-                                {
-                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => ToggleTour(tour)">Deactivate</button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-primary btn-sm" @onclick="() => ToggleTour(tour)">Activate</button>
-                                }
-                            </td>
+                            <th>Tour</th>
+                            <th>Dates</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th></th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @foreach (var tour in tours)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="admin-table-title">@tour.Title</div>
+                                    <div class="admin-table-route">@Route(tour)</div>
+                                </td>
+                                <td>@tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</td>
+                                <td>$@tour.Price.ToString("N0")</td>
+                                <td>
+                                    <span class="status-pill @(tour.IsActive ? "status-active" : "status-inactive")">
+                                        @(tour.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    @if (tour.IsActive)
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm" @onclick="() => ToggleTour(tour)">Deactivate</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-primary btn-sm" @onclick="() => ToggleTour(tour)">Activate</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
 
-        <div class="admin-pagination">
-            <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage <= 1)" @onclick="PreviousPage">Previous</button>
-            <span class="admin-pagination-label">Page @currentPage of @Math.Max(totalPages, 1)</span>
-            <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage >= totalPages)" @onclick="NextPage">Next</button>
-        </div>
+            <div class="admin-pagination">
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage <= 1)" @onclick="PreviousPage">Previous</button>
+                <span class="admin-pagination-label">Page @currentPage of @Math.Max(totalPages, 1)</span>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage >= totalPages)" @onclick="NextPage">Next</button>
+            </div>
+        }
+    }
+    else if (activeTab == AdminTab.Customers)
+    {
+        @if (customersLoadError is not null)
+        {
+            <p class="text-danger">@customersLoadError</p>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var customer in customers)
+                        {
+                            <tr>
+                                <td class="admin-table-title">@customer.Name</td>
+                                <td>@customer.Email</td>
+                                <td>@customer.Phone</td>
+                                <td>@customer.OrderCount</td>
+                                <td>$@customer.TotalSpent.ToString("N0")</td>
+                                <td class="text-end">
+                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => ViewCustomerOrders(customer)">View tours</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-pagination">
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(customersPage <= 1)" @onclick="PreviousCustomersPage">Previous</button>
+                <span class="admin-pagination-label">Page @customersPage of @Math.Max(customersTotalPages, 1)</span>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(customersPage >= customersTotalPages)" @onclick="NextCustomersPage">Next</button>
+            </div>
+        }
+    }
+    else if (activeTab == AdminTab.Agents)
+    {
+        @if (agentsLoadError is not null)
+        {
+            <p class="text-danger">@agentsLoadError</p>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Specialty</th>
+                            <th>Status</th>
+                            <th>Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var agent in agents)
+                        {
+                            <tr>
+                                <td class="admin-table-title">@agent.Name</td>
+                                <td>@agent.Email</td>
+                                <td>@agent.Phone</td>
+                                <td>@agent.Specialty</td>
+                                <td>
+                                    <span class="status-pill @(agent.Status == TourAgency.Entities.Enums.EmployeeStatus.Active ? "status-active" : "status-inactive")">
+                                        @agent.Status
+                                    </span>
+                                </td>
+                                <td>@agent.OrderCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-pagination">
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(agentsPage <= 1)" @onclick="PreviousAgentsPage">Previous</button>
+                <span class="admin-pagination-label">Page @agentsPage of @Math.Max(agentsTotalPages, 1)</span>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(agentsPage >= agentsTotalPages)" @onclick="NextAgentsPage">Next</button>
+            </div>
+        }
     }
 </div>
 
+@if (selectedCustomer is not null)
+{
+    <div class="admin-modal-backdrop" @onclick="CloseCustomerOrders">
+        <div class="admin-modal" @onclick:stopPropagation="true">
+            <div class="admin-modal-header">
+                <h5 class="mb-0">@selectedCustomer.Name's booked tours</h5>
+                <button type="button" class="btn-close" aria-label="Close" @onclick="CloseCustomerOrders"></button>
+            </div>
+
+            @if (customerOrdersLoading)
+            {
+                <p class="profile-placeholder">Loading bookings...</p>
+            }
+            else if (customerOrdersError is not null)
+            {
+                <p class="text-danger">@customerOrdersError</p>
+            }
+            else if (customerOrders.Count == 0)
+            {
+                <p class="profile-placeholder">This customer hasn't booked any tours yet.</p>
+            }
+            else
+            {
+                <div class="admin-table-wrap">
+                    <table class="table admin-table">
+                        <thead>
+                            <tr>
+                                <th>Tour</th>
+                                <th>Dates</th>
+                                <th>Travelers</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in customerOrders)
+                            {
+                                <tr>
+                                    <td class="admin-table-title">@order.TourTitle</td>
+                                    <td>@order.StartDate.ToString("MMM d") - @order.EndDate.ToString("MMM d, yyyy")</td>
+                                    <td>@order.TravelerCount</td>
+                                    <td>$@order.TotalPrice.ToString("N0")</td>
+                                    <td>
+                                        <span class="status-pill status-active">@order.Status</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteCustomerOrder(order)">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
 @code {
+    private enum AdminTab { Tours, Customers, Agents }
+
     private const int PageSize = 10;
+
+    private AdminTab activeTab = AdminTab.Tours;
 
     private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> tours = [];
     private int currentPage = 1;
@@ -90,10 +258,43 @@
     private int totalPages;
     private string? loadError;
 
+    private List<TourAgency.Contracts.Responses.Customers.CustomerSummaryResponse> customers = [];
+    private int customersPage = 1;
+    private int customersTotalCount;
+    private int customersTotalPages;
+    private string? customersLoadError;
+    private bool customersLoaded;
+
+    private List<TourAgency.Contracts.Responses.Agents.AgentSummaryResponse> agents = [];
+    private int agentsPage = 1;
+    private int agentsTotalCount;
+    private int agentsTotalPages;
+    private string? agentsLoadError;
+    private bool agentsLoaded;
+
+    private TourAgency.Contracts.Responses.Customers.CustomerSummaryResponse? selectedCustomer;
+    private List<TourAgency.Contracts.Responses.Orders.OrderSummaryResponse> customerOrders = [];
+    private bool customerOrdersLoading;
+    private string? customerOrdersError;
+
     protected override async Task OnInitializedAsync()
     {
         Auth.Changed += StateHasChanged;
         await LoadTours();
+    }
+
+    private async Task SetTab(AdminTab tab)
+    {
+        activeTab = tab;
+
+        if (tab == AdminTab.Customers && !customersLoaded)
+        {
+            await LoadCustomers();
+        }
+        else if (tab == AdminTab.Agents && !agentsLoaded)
+        {
+            await LoadAgents();
+        }
     }
 
     private async Task LoadTours()
@@ -109,7 +310,39 @@
         {
             loadError = "Couldn't load tours right now.";
         }
-    }
+	}
+
+	private async Task LoadCustomers()
+	{
+		try
+		{
+			var result = await CustomersApi.FetchCustomers(customersPage, PageSize);
+			customers = result.Items;
+			customersTotalCount = result.TotalCount;
+			customersTotalPages = result.TotalPages;
+			customersLoaded = true;
+		}
+		catch (Exception)
+		{
+			customersLoadError = "Couldn't load customers right now.";
+		}
+	}
+
+	private async Task LoadAgents()
+	{
+		try
+		{
+			var result = await AgentsApi.FetchAgents(agentsPage, PageSize);
+			agents = result.Items;
+			agentsTotalCount = result.TotalCount;
+			agentsTotalPages = result.TotalPages;
+			agentsLoaded = true;
+		}
+		catch (Exception)
+		{
+			agentsLoadError = "Couldn't load agents right now.";
+		}
+	}
 
     private async Task PreviousPage()
     {
@@ -144,6 +377,81 @@
 
     private static string Route(TourAgency.Contracts.Responses.Tours.TourSummaryResponse tour) =>
         string.Join(" → ", tour.Stops.OrderBy(s => s.Sequence).Select(s => s.CityName));
+
+    private async Task PreviousCustomersPage()
+    {
+        if (customersPage <= 1) return;
+        customersPage--;
+        await LoadCustomers();
+    }
+
+    private async Task NextCustomersPage()
+    {
+        if (customersPage >= customersTotalPages) return;
+        customersPage++;
+        await LoadCustomers();
+    }
+
+    private async Task PreviousAgentsPage()
+    {
+        if (agentsPage <= 1) return;
+        agentsPage--;
+        await LoadAgents();
+    }
+
+    private async Task NextAgentsPage()
+    {
+        if (agentsPage >= agentsTotalPages) return;
+        agentsPage++;
+        await LoadAgents();
+    }
+
+    private async Task ViewCustomerOrders(TourAgency.Contracts.Responses.Customers.CustomerSummaryResponse customer)
+    {
+        selectedCustomer = customer;
+        customerOrdersLoading = true;
+        customerOrdersError = null;
+        customerOrders = [];
+
+        try
+        {
+            customerOrders = await CustomersApi.FetchCustomerOrders(customer.Id);
+        }
+        catch (Exception)
+        {
+            customerOrdersError = "Couldn't load this customer's bookings right now.";
+        }
+        finally
+        {
+            customerOrdersLoading = false;
+        }
+    }
+
+    private void CloseCustomerOrders()
+    {
+        selectedCustomer = null;
+        customerOrders = [];
+        customerOrdersError = null;
+    }
+
+    private async Task DeleteCustomerOrder(TourAgency.Contracts.Responses.Orders.OrderSummaryResponse order)
+    {
+        if (selectedCustomer is null) return;
+
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Delete the booking for \"{order.TourTitle}\"?");
+        if (!confirmed) return;
+
+        try
+        {
+            await OrdersApi.CancelOrderAsync(order.Id);
+            await ViewCustomerOrders(selectedCustomer);
+            await LoadCustomers();
+        }
+        catch (Exception ex)
+        {
+            customerOrdersError = ex.Message;
+        }
+    }
 
     public void Dispose()
     {

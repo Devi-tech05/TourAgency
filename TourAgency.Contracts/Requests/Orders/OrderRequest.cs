@@ -11,5 +11,6 @@ namespace TourAgency.Contracts.Requests.Orders
         public int TourId { get; init; }
         public DateTime StartDate { get; init; }
         public DateTime EndDate { get; init; }
+        public int TravelerCount { get; init; } = 1;
     }
 }

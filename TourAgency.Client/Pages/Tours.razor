@@ -125,20 +125,43 @@
                                         <span><span class="star">★</span> @FakeRating(tour.Id).ToString("0.0")</span>
                                         <span>Departs @tour.StartDate.ToString("MMM yyyy")</span>
                                     </div>
-                                    <div class="explore-card-footer">
-                                        <div>
-                                            <span class="tour-price">$@tour.Price.ToString("N0")</span>
-                                            <span class="text-muted small"> / person</span>
-                                        </div>
-                                        @if (boughtTourIds.Contains(tour.Id))
-                                        {
+
+                                    @if (boughtTourIds.Contains(tour.Id))
+                                    {
+                                        <div class="explore-card-footer">
+                                            <div>
+                                                <span class="tour-price">$@tour.Price.ToString("N0")</span>
+                                                <span class="text-muted small"> / person</span>
+                                            </div>
                                             <span class="tag-pill">Booked</span>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-primary" @onclick="() => BookTour(tour)">Book tour</button>
-                                        }
-                                    </div>
+                                        </div>
+                                    }
+                                    else if (pickingTravelersForTourId == tour.Id)
+                                    {
+                                        <div class="explore-booking-form">
+                                            <div class="explore-booking-row">
+                                                <label class="form-label mb-0">Travelers</label>
+                                                <input type="number" class="form-control" style="width:5rem" min="1" max="10" @bind="travelerCount" />
+                                                <span class="tour-price">$@((tour.Price * Math.Max(travelerCount, 1)).ToString("N0"))</span>
+                                            </div>
+                                            <div class="explore-booking-actions">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="CancelBooking">Cancel</button>
+                                                <button type="button" class="btn btn-primary btn-sm" @onclick="() => ConfirmBooking(tour)">Confirm booking</button>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="explore-card-footer">
+                                            <div>
+                                                <span class="tour-price">$@tour.Price.ToString("N0")</span>
+                                                <span class="text-muted small"> / person</span>
+                                            </div>
+                                            <a href="/tours/@tour.Id/@ToSlug(tour.Title)" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                                                Book tour
+                                            </a>
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         }
@@ -156,6 +179,10 @@
 </div>
 
 @code {
+
+    private static string ToSlug(string title) => 
+        System.Text.RegularExpressions.Regex.Replace(title.ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+
     private const int PageSize = 10;
 
     private List<TourSummaryResponse> tours = [];
@@ -297,8 +324,10 @@
 
     private readonly HashSet<int> boughtTourIds = [];
     private string? BookError;
+    private int? pickingTravelersForTourId;
+    private int travelerCount = 1;
 
-    private async Task BookTour(TourSummaryResponse tour)
+    private void StartBooking(TourSummaryResponse tour)
     {
         BookError = null;
 
@@ -308,6 +337,19 @@
             return;
         }
 
+        pickingTravelersForTourId = tour.Id;
+        travelerCount = 1;
+    }
+
+    private void CancelBooking()
+    {
+        pickingTravelersForTourId = null;
+    }
+
+    private async Task ConfirmBooking(TourSummaryResponse tour)
+    {
+        BookError = null;
+
         try
         {
             await OrdersApi.CreateOrderAsync(new OrderRequest
@@ -315,10 +357,12 @@
                 TouristId = Auth.Id,
                 TourId = tour.Id,
                 StartDate = tour.StartDate,
-                EndDate = tour.EndDate
+                EndDate = tour.EndDate,
+                TravelerCount = Math.Max(travelerCount, 1)
             });
 
             boughtTourIds.Add(tour.Id);
+            pickingTravelersForTourId = null;
         }
         catch (Exception ex)
         {

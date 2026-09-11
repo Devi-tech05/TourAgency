@@ -7,4 +7,5 @@ public interface IOrderService : IBaseService<Order>
 {
     Order OrderTour(OrderRequest order);
     void CancelOrder(DeleteOrderRequest order);
+    Task<IEnumerable<Order>> GetOrdersForTouristAsync(int touristId);
 }

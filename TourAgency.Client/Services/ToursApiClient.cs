@@ -31,6 +31,16 @@ namespace TourAgency.Client.Services
             return await response.Content.ReadFromJsonAsync<PagedResult<TourSummaryResponse>>() ?? new PagedResult<TourSummaryResponse>();
         }
 
+        public async Task<TourSummaryResponse?> FetchTourById(int id)
+        {
+            var response = await _http.GetAsync($"api/tours/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<TourSummaryResponse>();
+            }
+            return null;
+        }
+
 #pragma warning disable S107
         public async Task<PagedResult<TourSummaryResponse>> FetchFilteredTours(
             string? query, string? region, decimal? maxPrice, int? minDays, int? maxDays,

@@ -46,4 +46,16 @@ builder.Services.AddHttpClient<OrdersApiClient>(client =>
 })
     .AddHttpMessageHandler<CredentialHandler>();
 
+builder.Services.AddHttpClient<CustomersApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5115/");
+})
+    .AddHttpMessageHandler<CredentialHandler>();
+
+builder.Services.AddHttpClient<AgentsApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5115/");
+})
+    .AddHttpMessageHandler<CredentialHandler>();
+
 await builder.Build().RunAsync();

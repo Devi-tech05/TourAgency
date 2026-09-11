@@ -1,0 +1,202 @@
+@page "/tours/{Id:int}/{Slug?}"
+@using TourAgency.Contracts.Requests.Orders
+@using TourAgency.Contracts.Responses.Tours
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
+@inject TourAgency.Client.Services.OrdersApiClient OrdersApi
+@inject TourAgency.Client.Services.AuthState Auth
+@inject NavigationManager Navigation
+
+<PageTitle>@(tour?.Title ?? "Tour Details") · ჩამომTravel</PageTitle>
+
+@if (loadError is not null)
+{
+	<p class="text-danger">@loadError</p>
+}
+else if (notFound)
+{
+	<div class="empty-state-panel">
+		<p class="page-eyebrow">Tour</p>
+		<h1 class="empty-state-heading">Tour not found</h1>
+		<p class="empty-state-sub">This tour may have been removed, or the link is incorrect.</p>
+	</div>
+}
+else if (tour is null)
+{
+	<p class="td-loading">Loading tour details...</p>
+}
+else
+{
+	<div class="td-page">
+		<div class="td-header">
+			<p class="page-eyebrow">Tour</p>
+			<h1 class="td-title">@tour.Title</h1>
+			<div class="td-subline">
+				<span><span class="star">★</span> @FakeRating(tour.Id).ToString("0.0")</span>
+				<span>(@FakeReviews(tour.Id) reviews)</span>
+				<span>· @PrimaryDestination(tour)</span>
+			</div>
+		</div>
+
+		<div class="td-hero">
+			@if (FakeTag(tour.Id) is { } tag)
+			{
+				<span class="tag-pill">@tag</span>
+			}
+			<span class="tour-image-location">📍 @Route(tour)</span>
+		</div>
+
+		<div class="td-body">
+			<div class="td-main">
+				<div class="td-meta-row">
+					<span>🕒 @DurationDays(tour) days</span>
+					<span>📅 @tour.StartDate.ToString("MMM d") - @tour.EndDate.ToString("MMM d, yyyy")</span>
+				</div>
+
+				<hr />
+
+				<h2 class="td-section-title">About this tour</h2>
+				<p class="td-description">@tour.Description</p>
+
+				<hr />
+
+				<h2 class="td-section-title">Route</h2>
+				<ul class="td-stops">
+					@foreach (var stop in tour.Stops.OrderBy(s => s.Sequence))
+					{
+						<li>
+							<span class="td-stop-place">@stop.CityName, @stop.CountryName</span>
+							<span class="td-stop-days">@stop.Days day(s)@(stop.HotelName is { } hotel ? $" · {hotel}" : "")</span>
+						</li>
+					}
+				</ul>
+			</div>
+
+			<aside class="td-booking-card">
+				<div class="td-booking-price">
+					$@tour.Price.ToString("N0") <span class="td-booking-price-unit">/ person</span>
+				</div>
+
+				@if (boughtTour)
+				{
+					<div class="tag-pill td-booked-tag">Booked</div>
+				}
+				else
+				{
+					<div class="td-booking-field">
+						<label class="form-label">Travelers</label>
+						<input type="number" class="form-control" min="1" max="10" @bind="travelerCount" />
+					</div>
+
+					<div class="td-booking-total">
+						<span>Total</span>
+						<span class="tour-price">$@((tour.Price * Math.Max(travelerCount, 1)).ToString("N0"))</span>
+					</div>
+
+					<button type="button" class="btn btn-primary w-100" @onclick="ConfirmBooking">Book tour</button>
+
+					@if (bookError is not null)
+					{
+						<p class="text-danger td-booking-error">@bookError</p>
+					}
+				}
+
+				<p class="td-booking-note">Held for 30 minutes once booked - no payment taken yet.</p>
+			</aside>
+		</div>
+	</div>
+}
+
+@code {
+	[Parameter]
+	public int Id { get; set; }
+
+	[Parameter]
+	public string? Slug { get; set; }
+
+	[Parameter]
+	[SupplyParameterFromQuery]
+	public int? Travelers { get; set; }
+
+	private TourSummaryResponse? tour;
+	private string? loadError;
+	private bool notFound;
+	private int? loadedForId;
+
+	private int travelerCount = 1;
+	private bool boughtTour;
+	private string? bookError;
+
+	protected override async Task OnParametersSetAsync()
+	{
+		// Travelers (query-only) changes also trigger this - only Id actually changes
+		// which tour to fetch, so skip refetching when it's the one we already have.
+		if (loadedForId == Id)
+		{
+			return;
+		}
+
+		tour = null;
+		notFound = false;
+		loadError = null;
+		boughtTour = false;
+		bookError = null;
+		travelerCount = Math.Clamp(Travelers ?? 1, 1, 10);
+
+		try
+		{
+			tour = await ToursApi.FetchTourById(Id);
+			notFound = tour is null;
+			loadedForId = Id;
+		}
+		catch (Exception)
+		{
+			loadError = "Couldn't load this tour right now.";
+		}
+	}
+
+	private async Task ConfirmBooking()
+	{
+		if (tour is null) return;
+
+		bookError = null;
+
+		if (!Auth.IsLoggedIn)
+		{
+			Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(Navigation.ToBaseRelativePath(Navigation.Uri))}");
+			return;
+		}
+
+		try
+		{
+			await OrdersApi.CreateOrderAsync(new OrderRequest
+			{
+				TouristId = Auth.Id,
+				TourId = tour.Id,
+				StartDate = tour.StartDate,
+				EndDate = tour.EndDate,
+				TravelerCount = Math.Max(travelerCount, 1)
+			});
+
+			boughtTour = true;
+		}
+		catch (Exception ex)
+		{
+			bookError = ex.Message;
+		}
+	}
+
+	private static string PrimaryDestination(TourSummaryResponse tour) =>
+		tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
+
+	private static string Route(TourSummaryResponse tour) =>
+		string.Join(" → ", tour.Stops.Select(s => s.CityName));
+
+	private static int DurationDays(TourSummaryResponse tour) =>
+		(tour.EndDate.Date - tour.StartDate.Date).Days;
+
+	private static double FakeRating(int id) => 4.5 + id % 5 * 0.1;
+
+	private static int FakeReviews(int id) => 60 + id * 37 % 180;
+
+	private static string? FakeTag(int id) => id % 4 == 0 ? "Popular" : id % 7 == 0 ? "Editor's pick" : null;
+}

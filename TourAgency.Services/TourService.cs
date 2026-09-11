@@ -17,26 +17,6 @@ public class TourService : BaseService<Tour>, ITourService
         _unitOfWork = unitOfWork;
     }
 
-    public IEnumerable<Tour> SearchTours(string destination, DateTime? startDate, DateTime? endDate)
-    {
-        if (string.IsNullOrWhiteSpace(destination))
-            throw new ArgumentException("Destination cannot be null or empty.", nameof(destination));
-
-        var tours = _unitOfWork.TourRepository.Quary(t => t.IsActive);
-
-        if (startDate != null)
-            tours = tours.Where(t => t.StartDate >= startDate);
-
-        if (endDate != null)
-            tours = tours.Where(t => t.EndDate <= endDate);
-
-        tours = tours.Where(t => t.TourDetails.Any(td =>
-            td.City.Name.Contains(destination)
-            || td.City.Country.Name.Contains(destination)));
-
-        return [.. tours];
-    }
-
     public async Task<IEnumerable<Tour>> SearchToursAsync(string destination, DateTime? startDate, DateTime? endDate)
     {
         if (string.IsNullOrWhiteSpace(destination))
@@ -57,16 +37,16 @@ public class TourService : BaseService<Tour>, ITourService
         return [.. tours];
     }
 
-    public IEnumerable<TourDetails> GetTourDetails(int id)
+    public async Task<Tour> GetTourByIdAsync(int id)
     {
         if (id <= 0)
             throw new ArgumentException("Tour ID must be greater than zero.", nameof(id));
 
-        var tourExists = _unitOfWork.TourRepository.GetById(id) is not null;
-        if (!tourExists)
+        var tour = await _unitOfWork.TourRepository.GetByIdAsync(id);
+        if (tour is null)
             throw new InvalidOperationException($"Tour with id {id} was not found.");
 
-        return [.. _unitOfWork.TourDetailsRepository.Quary(td => td.TourId == id)];
+        return tour;
     }
 
     public async Task<IEnumerable<TourDetails>> GetTourDetailsAsync(int id)
@@ -78,19 +58,7 @@ public class TourService : BaseService<Tour>, ITourService
         if (!tourExists)
             throw new InvalidOperationException($"Tour with id {id} was not found.");
 
-        return [.. await _unitOfWork.TourDetailsRepository.QuaryAsync(td => td.TourId == id)];
-    }
-
-    public IEnumerable<TouristTourLog> GetTouringHistory(int touristId)
-    {
-        if (touristId <= 0)
-            throw new ArgumentException("Tourist ID must be greater than zero.", nameof(touristId));
-
-        var touristExists = _unitOfWork.TouristRepository.GetById(touristId) is not null;
-        if (!touristExists)
-            throw new InvalidOperationException($"Tourist with id {touristId} was not found.");
-
-        return [.. _unitOfWork.TouristTourLogRepository.Quary(tl => tl.TouristId == touristId)];
+        return await _unitOfWork.TourDetailsRepository.GetByTourIdWithDetailsAsync(id);
     }
 
     public async Task<IEnumerable<TouristTourLog>> GetTouringHistoryAsync(int touristId)
@@ -208,4 +176,5 @@ public class TourService : BaseService<Tour>, ITourService
         string? query, string? region, decimal? maxPrice, int? minDays, int? maxDays,
         int? month, double? minRating, string? sortBy, int page, int pageSize) =>
         _unitOfWork.TourRepository.SearchTours(query, region, maxPrice, minDays, maxDays, month, minRating, sortBy, page, pageSize);
+
 }

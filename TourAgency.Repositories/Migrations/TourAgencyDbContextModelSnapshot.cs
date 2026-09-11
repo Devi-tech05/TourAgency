@@ -295,6 +295,11 @@ namespace TourAgency.Repositories.Migrations
                     b.Property<int?>("TravelAgentId")
                         .HasColumnType("int");
 
+                    b.Property<int>("TravelerCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.HasKey("Id");
 
                     b.HasIndex("TourId");
@@ -303,7 +308,10 @@ namespace TourAgency.Repositories.Migrations
 
                     b.HasIndex("TravelAgentId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", t =>
+                        {
+                            t.HasCheckConstraint("CK_Orders_TravelerCount", "[TravelerCount] >= 1");
+                        });
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Entities.Tour", b =>

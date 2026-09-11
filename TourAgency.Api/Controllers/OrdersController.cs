@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TourAgency.Services.Interfaces.Services;
 using TourAgency.Contracts.Requests.Orders;
 using TourAgency.Contracts.Responses.Orders;
@@ -18,13 +19,33 @@ public sealed class OrdersController : ControllerBase
         _orderService = orderService;
     }
 
+    [HttpGet("mine")]
+    public async Task<ActionResult<IEnumerable<OrderSummaryResponse>>> GetMine()
+    {
+        var touristId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var orders = await _orderService.GetOrdersForTouristAsync(touristId);
+
+        return Ok(orders.Select(o => new OrderSummaryResponse
+        {
+            Id = o.Id,
+            OrderDate = o.OrderDate,
+            Status = o.Status,
+            TotalPrice = o.TotalPrice,
+            TravelerCount = o.TravelerCount,
+            TourId = o.TourId,
+            TourTitle = o.Tour.Title,
+            StartDate = o.Tour.StartDate,
+            EndDate = o.Tour.EndDate
+        }));
+    }
+
     [HttpPost]
     public ActionResult<OrderResponse> Create(OrderRequest request)
     {
         try
         {
             var order = _orderService.OrderTour(request);
-            return Ok(new OrderResponse { Id = order.Id, Status = order.Status, TotalPrice = order.TotalPrice });
+            return Ok(new OrderResponse { Id = order.Id, Status = order.Status, TotalPrice = order.TotalPrice, TravelerCount = order.TravelerCount });
         }
         catch (InvalidOperationException ex)
         {
@@ -33,6 +54,7 @@ public sealed class OrdersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrator")]
     public IActionResult Cancel(int id)
     {
         try
