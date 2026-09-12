@@ -56,7 +56,7 @@
 
             Auth.SetSession(result.Id, result.Username, result.Role, result.FirstName);
 
-            Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
+            Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/", replace: true);
         }
         catch (Exception ex)
         {

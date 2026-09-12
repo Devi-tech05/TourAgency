@@ -54,6 +54,9 @@ public class UserService : BaseService<User>, IUserService
 
     public async Task<int> RegisterAsync(RegisterRequest request)
     {
+        if (request.DoB == default)
+            throw new InvalidOperationException("Date of birth is required.");
+
         var existing = await _unitOfWork.UserRepository.QuaryAsync(u => u.Username == request.Username);
         if (existing.Any())
             throw new InvalidOperationException($"Username '{request.Username}' is already taken.");

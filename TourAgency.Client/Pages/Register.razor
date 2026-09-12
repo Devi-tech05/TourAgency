@@ -21,23 +21,23 @@
         <form @onsubmit="HandleRegister" @onsubmit:preventDefault="true">
             <div class="mb-3">
                 <label class="form-label">First name</label>
-                <input class="form-control" @bind="firstName" placeholder="First name" />
+                <input class="form-control" @bind="firstName" placeholder="First name" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Last name</label>
-                <input class="form-control" @bind="lastName" placeholder="Last name" />
+                <input class="form-control" @bind="lastName" placeholder="Last name" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Personal ID</label>
-                <input class="form-control" @bind="personalId" placeholder="Personal ID" />
+                <input class="form-control" @bind="personalId" placeholder="Personal ID" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Date of birth</label>
-                <input class="form-control" type="date" @bind="dob" />
+                <input class="form-control" type="date" @bind="dob" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Email</label>
-                <input class="form-control" @bind="email" placeholder="Email" />
+                <input class="form-control" @bind="email" placeholder="Email" type="email" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Phone <span class="text-muted">(optional)</span></label>
@@ -49,11 +49,11 @@
             </div>
             <div class="mb-3">
                 <label class="form-label">Username</label>
-                <input class="form-control" @bind="username" placeholder="Username" />
+                <input class="form-control" @bind="username" placeholder="Username" required />
             </div>
             <div class="mb-3">
                 <label class="form-label">Password</label>
-                <input class="form-control" @bind="password" type="password" placeholder="Password" />
+                <input class="form-control" @bind="password" type="password" placeholder="Password" required />
             </div>
             <button type="submit" class="btn btn-primary w-100">Register</button>
         </form>
@@ -71,7 +71,7 @@
     private string firstName = "";
     private string lastName = "";
     private string personalId = "";
-    private DateTime dob;
+    private DateTime dob = DateTime.Today;
     private string email = "";
     private string phone = "";
     private string address = "";

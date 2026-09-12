@@ -80,6 +80,10 @@ else
 				{
 					<div class="tag-pill td-booked-tag">Booked</div>
 				}
+				else if (Auth.IsLoggedIn && Auth.Role != "Tourist")
+				{
+					<p class="td-booking-note">Only customer accounts can book tours.</p>
+				}
 				else
 				{
 					<div class="td-booking-field">
@@ -92,7 +96,9 @@ else
 						<span class="tour-price">$@((tour.Price * Math.Max(travelerCount, 1)).ToString("N0"))</span>
 					</div>
 
-					<button type="button" class="btn btn-primary w-100" @onclick="ConfirmBooking">Book tour</button>
+					<a class="btn btn-secondary w-100 mb-2" href="/payment/@tour.Id" target="_blank" rel="noopener noreferrer">
+						Buy tour (demo payment page)
+					</a>
 
 					@if (bookError is not null)
 					{
@@ -162,7 +168,13 @@ else
 
 		if (!Auth.IsLoggedIn)
 		{
-			Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(Navigation.ToBaseRelativePath(Navigation.Uri))}");
+			Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}");
+			return;
+		}
+
+		if (Auth.Role != "Tourist")
+		{
+			bookError = "Only customer accounts can book tours.";
 			return;
 		}
 

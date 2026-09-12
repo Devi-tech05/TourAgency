@@ -40,6 +40,7 @@ public sealed class OrdersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Tourist")]
     public ActionResult<OrderResponse> Create(OrderRequest request)
     {
         try

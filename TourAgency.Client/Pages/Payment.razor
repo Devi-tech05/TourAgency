@@ -1,0 +1,128 @@
+﻿@page "/payment/{TourId:int}"
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
+
+<PageTitle>Payment · ჩამომTravel</PageTitle>
+
+<div class="pay-page">
+    <div class="pay-header">
+        <p class="page-eyebrow">Checkout</p>
+        <h1 class="pay-heading">Payment details</h1>
+    </div>
+
+    <div class="pay-body">
+        <div class="pay-form-panel">
+            <h2 class="pay-section-title">Card information</h2>
+
+            <div class="pay-field">
+                <label class="form-label">Cardholder name</label>
+                <input class="form-control" placeholder="Name on card" @bind="cardholderName" />
+            </div>
+
+            <div class="pay-field">
+                <label class="form-label">Card number</label>
+                <input class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" @bind="cardNumber" />
+            </div>
+
+            <div class="pay-field-row">
+                <div class="pay-field">
+                    <label class="form-label">Expiry</label>
+                    <input class="form-control" placeholder="MM/YY" maxlength="5" @bind="expiryDate" />
+                </div>
+                <div class="pay-field">
+                    <label class="form-label">CVV</label>
+                    <input class="form-control" placeholder="123" maxlength="4" @bind="cvv" />
+                </div>
+            </div>
+
+            <div class="pay-field">
+                <label class="form-label">Billing address</label>
+                <input class="form-control" placeholder="Street, city, postal code" @bind="billingAddress" />
+            </div>
+
+            <div class="form-check pay-save-card">
+                <input class="form-check-input" type="checkbox" id="saveCard" @bind="saveCard" />
+                <label class="form-check-label" for="saveCard">Save this card for next time</label>
+            </div>
+
+            @if (paymentError is not null)
+            {
+                <p class="text-danger pay-error">@paymentError</p>
+            }
+
+            <button type="button" class="btn btn-primary w-100 pay-submit" @onclick="PayNow">
+                Pay $@totalPrice.ToString("N0")
+            </button>
+
+            <p class="pay-secure-note">🔒 Payments are encrypted and processed securely.</p>
+        </div>
+
+        <aside class="pay-summary-card">
+            <h2 class="pay-section-title">Order summary</h2>
+
+            <div class="pay-summary-row">
+                <span class="pay-summary-label">Tour</span>
+                <span class="pay-summary-value">@tourTitle</span>
+            </div>
+            <div class="pay-summary-row">
+                <span class="pay-summary-label">Dates</span>
+                <span class="pay-summary-value">@startDate.ToString("MMM d") - @endDate.ToString("MMM d, yyyy")</span>
+            </div>
+            <div class="pay-summary-row">
+                <span class="pay-summary-label">Travelers</span>
+                <span class="pay-summary-value">@travelerCount</span>
+            </div>
+
+            <div class="pay-summary-divider"></div>
+
+            <div class="pay-summary-row">
+                <span class="pay-summary-label">Price per person</span>
+                <span class="pay-summary-value">$@pricePerPerson.ToString("N0")</span>
+            </div>
+            <div class="pay-summary-row pay-summary-total">
+                <span>Total</span>
+                <span>$@totalPrice.ToString("N0")</span>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int TourId { get; set; }
+
+    private string tourTitle = "";
+    private DateTime startDate;
+    private DateTime endDate;
+    private int travelerCount = 1;
+    private decimal pricePerPerson;
+    private decimal totalPrice => pricePerPerson * travelerCount;
+
+    private string cardholderName = "";
+    private string cardNumber = "";
+    private string expiryDate = "";
+    private string cvv = "";
+    private string billingAddress = "";
+    private bool saveCard;
+
+    private string? paymentError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tour = await ToursApi.FetchTourById(TourId);
+		if (tour is null)
+		{
+			paymentError = "Tour not found.";
+			return;
+		}
+
+        tourTitle = tour.Title;
+        startDate = tour.StartDate;
+        endDate = tour.EndDate;
+        pricePerPerson = tour.Price;
+    }
+
+    private void PayNow()
+    {
+        // TODO: validate fields and call your payment API here
+    }
+}
