@@ -25,7 +25,7 @@
 
                 <div class="explore-filter-group">
                     <label class="form-label">Search</label>
-                    <input class="form-control" placeholder="Place or tour name" @bind="query" @bind:after="ApplyFilters" />
+                    <input class="form-control" placeholder="Place or tour name" @bind="query" @bind:event="oninput" @onkeyup="OnSearchKeyUp" />
                 </div>
 
                 <div class="explore-filter-group">
@@ -33,7 +33,7 @@
                         <span class="form-label mb-0">Max price</span>
                         <span class="explore-filter-value">$@maxPrice</span>
                     </div>
-                    <input type="range" class="form-range" min="200" max="3500" step="100" @bind="maxPrice" @bind:after="ApplyFilters" />
+                    <input type="range" class="form-range" min="200" max="3500" step="100" @bind="maxPrice" />
                 </div>
 
                 <div class="explore-filter-group">
@@ -58,7 +58,7 @@
 
                 <div class="explore-filter-group">
                     <label class="form-label">Departure month</label>
-                    <select class="form-select" @bind="month" @bind:after="ApplyFilters">
+                    <select class="form-select" @bind="month">
                         @foreach (var m in monthOptions)
                         {
                             <option value="@m">@m</option>
@@ -75,6 +75,8 @@
                         }
                     </div>
                 </div>
+
+                <button type="button" class="btn btn-primary explore-search-btn" @onclick="ApplyFilters">Search</button>
             </aside>
 
             <div class="explore-results">
@@ -258,23 +260,14 @@
         await LoadPage();
     }
 
-    private Task SetDuration(string value)
-    {
-        duration = value;
-        return ApplyFilters();
-    }
+    private Task OnSearchKeyUp(KeyboardEventArgs e) =>
+        e.Key == "Enter" ? ApplyFilters() : Task.CompletedTask;
 
-    private Task SetRegion(string value)
-    {
-        region = value;
-        return ApplyFilters();
-    }
+    private void SetDuration(string value) => duration = value;
 
-    private Task SetMinRating(double value)
-    {
-        minRating = value;
-        return ApplyFilters();
-    }
+    private void SetRegion(string value) => region = value;
+
+    private void SetMinRating(double value) => minRating = value;
 
     private async Task PreviousPage()
     {
