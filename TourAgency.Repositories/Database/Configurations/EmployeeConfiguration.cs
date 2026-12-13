@@ -23,7 +23,7 @@ namespace TourAgency.Repositories.Database.Configurations
 
             builder.ToTable(e => e.HasCheckConstraint("CK_PersonalInfo_Gender", "[Gender] IN ('M', 'F')"));
 
-            builder.ComplexProperty(e => e.Contact, c =>
+            builder.OwnsOne(e => e.Contact, c =>
             {
                 c.Property(ct => ct.Email)
                     .IsRequired()
@@ -37,7 +37,19 @@ namespace TourAgency.Repositories.Database.Configurations
                     .HasColumnName("Address");
             });
 
-            builder.ConfigureSystemColumns(e => e.SystemColumns);
+            builder.OwnsOne(e => e.SystemColumns, sc =>
+            {
+                sc.Property(s => s.IsDeleted)
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+                sc.Property(s => s.CreateDate)
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                    .HasColumnName("CreateDate")
+                    .HasColumnType("datetime2");
+                sc.Property(s => s.UpdateDate)
+                    .HasColumnName("UpdateDate")
+                    .HasColumnType("datetime2");
+            });
 
             builder.Property(e => e.Id)
                 .ValueGeneratedNever();

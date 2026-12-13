@@ -1,0 +1,378 @@
+@page "/tours"
+@using TourAgency.Contracts.Requests.Orders
+@using TourAgency.Contracts.Responses.Tours
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
+@inject TourAgency.Client.Services.OrdersApiClient OrdersApi
+@inject TourAgency.Client.Services.AuthState Auth
+@inject NavigationManager Navigation
+
+<PageTitle>All tours · ჩამომTravel</PageTitle>
+
+<div class="explore-page">
+
+    @if (loadError is not null)
+    {
+        <p class="text-danger">@loadError</p>
+    }
+    else
+    {
+        <div class="explore-layout">
+            <aside class="explore-filters">
+                <div class="explore-filters-header">
+                    <span class="page-eyebrow mb-0">Refine</span>
+                    <button type="button" class="explore-clear-btn" @onclick="ResetFilters">Clear all</button>
+                </div>
+
+                <div class="explore-filter-group">
+                    <label class="form-label">Search</label>
+                    <input class="form-control" placeholder="Place or tour name" @bind="query" @bind:event="oninput" @onkeyup="OnSearchKeyUp" />
+                </div>
+
+                <div class="explore-filter-group">
+                    <div class="explore-filter-label-row">
+                        <span class="form-label mb-0">Max price</span>
+                        <span class="explore-filter-value">$@maxPrice</span>
+                    </div>
+                    <input type="range" class="form-range" min="200" max="3500" step="100" @bind="maxPrice" />
+                </div>
+
+                <div class="explore-filter-group">
+                    <label class="form-label">Duration</label>
+                    <div class="filter-chips">
+                        @foreach (var d in durationOptions)
+                        {
+                            <button type="button" class="filter-chip @(duration == d ? "selected" : "")" @onclick="() => SetDuration(d)">@d</button>
+                        }
+                    </div>
+                </div>
+
+                <div class="explore-filter-group">
+                    <label class="form-label">Destination</label>
+                    <div class="filter-chips">
+                        @foreach (var r in regionOptions)
+                        {
+                            <button type="button" class="filter-chip @(region == r ? "selected" : "")" @onclick="() => SetRegion(r)">@r</button>
+                        }
+                    </div>
+                </div>
+
+                <div class="explore-filter-group">
+                    <label class="form-label">Departure month</label>
+                    <select class="form-select" @bind="month">
+                        @foreach (var m in monthOptions)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="explore-filter-group">
+                    <label class="form-label">Rating</label>
+                    <div class="filter-chips">
+                        @foreach (var r in ratingOptions)
+                        {
+                            <button type="button" class="filter-chip @(minRating == r.Value ? "selected" : "")" @onclick="() => SetMinRating(r.Value)">@r.Label</button>
+                        }
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary explore-search-btn" @onclick="ApplyFilters">Search</button>
+            </aside>
+
+            <div class="explore-results">
+                <div class="explore-results-header">
+                    <span class="explore-results-count">@totalCount tours · sorted by @sort</span>
+                    <div class="explore-sort">
+                        <span>Sort</span>
+                        <select class="form-select" @bind="sort" @bind:after="ApplyFilters">
+                            @foreach (var s in sortOptions)
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                @if (BookError is not null)
+                {
+                    <p class="text-danger">@BookError</p>
+                }
+
+                @if (tours.Count == 0)
+                {
+                    <div class="explore-empty">
+                        <div class="explore-empty-title">Nothing matches those filters.</div>
+                        <p class="text-muted">Widen the price or clear the month.</p>
+                        <button type="button" class="btn btn-primary" @onclick="ResetFilters">Reset filters</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="explore-list">
+                        @foreach (var tour in tours)
+                        {
+                            <div class="explore-card">
+                                <div class="explore-card-image">
+                                    @if (FakeTag(tour.Id) is { } tag)
+                                    {
+                                        <span class="tag-pill">@tag</span>
+                                    }
+                                    <span class="tour-image-location">📍 @PrimaryDestination(tour)</span>
+                                </div>
+                                <div class="explore-card-body">
+                                    <div class="explore-card-meta">@DurationDays(tour) days · @Route(tour)</div>
+                                    <div class="explore-card-title">@tour.Title</div>
+                                    <p class="explore-card-desc">@tour.Description</p>
+                                    <div class="explore-card-info">
+                                        <span><span class="star">★</span> @FakeRating(tour.Id).ToString("0.0")</span>
+                                        <span>Departs @tour.StartDate.ToString("MMM yyyy")</span>
+                                    </div>
+
+                                    @if (boughtTourIds.Contains(tour.Id))
+                                    {
+                                        <div class="explore-card-footer">
+                                            <div>
+                                                <span class="tour-price">$@tour.Price.ToString("N0")</span>
+                                                <span class="text-muted small"> / person</span>
+                                            </div>
+                                            <span class="tag-pill">Booked</span>
+                                        </div>
+                                    }
+                                    else if (pickingTravelersForTourId == tour.Id)
+                                    {
+                                        <div class="explore-booking-form">
+                                            <div class="explore-booking-row">
+                                                <label class="form-label mb-0">Travelers</label>
+                                                <input type="number" class="form-control" style="width:5rem" min="1" max="10" @bind="travelerCount" />
+                                                <span class="tour-price">$@((tour.Price * Math.Max(travelerCount, 1)).ToString("N0"))</span>
+                                            </div>
+                                            <div class="explore-booking-actions">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="CancelBooking">Cancel</button>
+                                                <button type="button" class="btn btn-primary btn-sm" @onclick="() => ConfirmBooking(tour)">Confirm booking</button>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="explore-card-footer">
+                                            <div>
+                                                <span class="tour-price">$@tour.Price.ToString("N0")</span>
+                                                <span class="text-muted small"> / person</span>
+                                            </div>
+                                            <a href="/tours/@tour.Id/@ToSlug(tour.Title)" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                                                Buy tour
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="explore-pagination">
+                        <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage <= 1)" @onclick="PreviousPage">Previous</button>
+                        <span class="explore-pagination-label">Page @currentPage of @Math.Max(totalPages, 1)</span>
+                        <button class="btn btn-outline-secondary btn-sm" disabled="@(currentPage >= totalPages)" @onclick="NextPage">Next</button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+
+    private static string ToSlug(string title) => 
+        System.Text.RegularExpressions.Regex.Replace(title.ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+
+    private const int PageSize = 10;
+
+    private List<TourSummaryResponse> tours = [];
+    private List<string> regionOptions = ["All regions"];
+    private string? loadError;
+
+    private string query = "";
+    private string region = "All regions";
+    private int maxPrice = 3500;
+    private string duration = "Any";
+    private string month = "Any month";
+    private double minRating = 0;
+    private string sort = "Price: low to high";
+
+    private int currentPage = 1;
+    private int totalPages;
+    private int totalCount;
+
+    private static readonly string[] durationOptions = ["Any", "1–5 days", "6–9 days", "10+ days"];
+    private static readonly string[] monthOptions = ["Any month", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    private static readonly string[] sortOptions = ["Price: low to high", "Price: high to low", "Duration: shortest", "Highest rated"];
+    private static readonly (string Label, double Value)[] ratingOptions = [("Any", 0), ("4.5+", 4.5), ("4.7+", 4.7), ("4.9", 4.9)];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var forRegions = await ToursApi.FetchActiveTours(page: 1, pageSize: 10);
+            regionOptions = new[] { "All regions" }
+                .Concat(forRegions.Items.SelectMany(t => t.Stops.Select(s => s.CountryName)).Distinct().OrderBy(n => n))
+                .ToList();
+        }
+        catch (Exception)
+        {
+            loadError = "Couldn't load tours right now.";
+            return;
+        }
+
+        await LoadPage();
+    }
+
+    private async Task LoadPage()
+    {
+        try
+        {
+            var (minDays, maxDays) = DurationRange(duration);
+
+            var result = await ToursApi.FetchFilteredTours(
+                query: string.IsNullOrWhiteSpace(query) ? null : query,
+                region: region == "All regions" ? null : region,
+                maxPrice: maxPrice,
+                minDays: minDays,
+                maxDays: maxDays,
+                month: month == "Any month" ? null : MonthNumber(month),
+                minRating: minRating > 0 ? minRating : null,
+                sort: SortKey(sort),
+                page: currentPage,
+                pageSize: PageSize);
+
+            tours = result.Items;
+            totalCount = result.TotalCount;
+            totalPages = result.TotalPages;
+        }
+        catch (Exception)
+        {
+            loadError = "Couldn't load tours right now.";
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        currentPage = 1;
+        await LoadPage();
+    }
+
+    private Task OnSearchKeyUp(KeyboardEventArgs e) =>
+        e.Key == "Enter" ? ApplyFilters() : Task.CompletedTask;
+
+    private void SetDuration(string value) => duration = value;
+
+    private void SetRegion(string value) => region = value;
+
+    private void SetMinRating(double value) => minRating = value;
+
+    private async Task PreviousPage()
+    {
+        if (currentPage <= 1) return;
+        currentPage--;
+        await LoadPage();
+    }
+
+    private async Task NextPage()
+    {
+        if (currentPage >= totalPages) return;
+        currentPage++;
+        await LoadPage();
+    }
+
+    private async Task ResetFilters()
+    {
+        query = "";
+        region = "All regions";
+        maxPrice = 3500;
+        duration = "Any";
+        month = "Any month";
+        minRating = 0;
+        sort = "Price: low to high";
+        await ApplyFilters();
+    }
+
+    private static (int? MinDays, int? MaxDays) DurationRange(string duration) => duration switch
+    {
+        "1–5 days" => (1, 5),
+        "6–9 days" => (6, 9),
+        "10+ days" => (10, null),
+        _ => (null, null)
+    };
+
+    private static int MonthNumber(string month) =>
+        DateTime.ParseExact(month, "MMM", System.Globalization.CultureInfo.InvariantCulture).Month;
+
+    private static string SortKey(string sort) => sort switch
+    {
+        "Price: low to high" => "price-asc",
+        "Price: high to low" => "price-desc",
+        "Duration: shortest" => "duration",
+        "Highest rated" => "rating",
+        _ => "price-asc"
+    };
+
+    private readonly HashSet<int> boughtTourIds = [];
+    private string? BookError;
+    private int? pickingTravelersForTourId;
+    private int travelerCount = 1;
+
+    private void StartBooking(TourSummaryResponse tour)
+    {
+        BookError = null;
+
+        if (!Auth.IsLoggedIn)
+        {
+            Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString("/tours")}");
+            return;
+        }
+
+        pickingTravelersForTourId = tour.Id;
+        travelerCount = 1;
+    }
+
+    private void CancelBooking()
+    {
+        pickingTravelersForTourId = null;
+    }
+
+    private async Task ConfirmBooking(TourSummaryResponse tour)
+    {
+        BookError = null;
+
+        try
+        {
+            await OrdersApi.CreateOrderAsync(new OrderRequest
+            {
+                TouristId = Auth.Id,
+                TourId = tour.Id,
+                StartDate = tour.StartDate,
+                EndDate = tour.EndDate,
+                TravelerCount = Math.Max(travelerCount, 1)
+            });
+
+            boughtTourIds.Add(tour.Id);
+            pickingTravelersForTourId = null;
+        }
+        catch (Exception ex)
+        {
+            BookError = ex.Message;
+        }
+    }
+
+    private static string PrimaryDestination(TourSummaryResponse tour) =>
+        tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
+
+    private static string Route(TourSummaryResponse tour) =>
+        string.Join(" → ", tour.Stops.Select(s => s.CityName));
+
+    private static int DurationDays(TourSummaryResponse tour) =>
+        (tour.EndDate.Date - tour.StartDate.Date).Days;
+
+    private static double FakeRating(int id) => 4.5 + id % 5 * 0.1;
+
+    private static string? FakeTag(int id) => id % 4 == 0 ? "Popular" : id % 7 == 0 ? "Editor's pick" : null;
+}

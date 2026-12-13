@@ -3,6 +3,7 @@
     public enum Role
     {
         Administrator,
-        TravelAgent
+        TravelAgent,
+        Tourist
     }
 }

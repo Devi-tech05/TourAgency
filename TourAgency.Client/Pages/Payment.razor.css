@@ -1,0 +1,112 @@
+.pay-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+}
+
+.pay-heading {
+    margin: 0 0 2rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+}
+
+.pay-body {
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.pay-form-panel {
+    flex: 1 1 420px;
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+}
+
+.pay-section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    margin: 0 0 1.25rem;
+}
+
+.pay-field {
+    margin-bottom: 1rem;
+}
+
+.pay-field-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.pay-field-row .pay-field {
+    flex: 1;
+}
+
+.pay-save-card {
+    margin-bottom: 1.25rem;
+}
+
+.pay-error {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.pay-submit {
+    margin-bottom: 0.75rem;
+}
+
+.pay-secure-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.pay-summary-card {
+    flex: 0 0 320px;
+    position: sticky;
+    top: 90px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pay-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+}
+
+.pay-summary-label {
+    color: var(--color-muted);
+}
+
+.pay-summary-divider {
+    border-top: 1px solid var(--color-border);
+    margin: 0.25rem 0;
+}
+
+.pay-summary-total {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--color-ink);
+}
+
+@media (max-width: 700px) {
+    .pay-summary-card {
+        position: static;
+        flex-basis: auto;
+        width: 100%;
+    }
+}

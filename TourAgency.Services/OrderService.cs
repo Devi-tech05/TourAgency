@@ -2,7 +2,7 @@ using TourAgency.Entities.Entities;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Orders;
+using TourAgency.Contracts.Requests.Orders;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;
@@ -19,11 +19,16 @@ public class OrderService : BaseService<Order>, IOrderService
 
     public Order OrderTour(OrderRequest order)
     {
+        if (order.TravelerCount < 1)
+            throw new InvalidOperationException("Traveler count must be at least 1.");
+
         var tourist = _unitOfWork.TouristRepository.GetById(order.TouristId)
             ?? throw new InvalidOperationException($"Tourist with id {order.TouristId} was not found.");
 
-        var travelAgent = _unitOfWork.TravelAgentRepository.GetById(order.EmployeeId)
-            ?? throw new InvalidOperationException($"Travel agent with id {order.EmployeeId} was not found.");
+        var travelAgent = order.EmployeeId.HasValue
+            ? _unitOfWork.TravelAgentRepository.GetById(order.EmployeeId.Value)
+                ?? throw new InvalidOperationException($"Travel agent with id {order.EmployeeId} was not found.")
+            : null;
 
         var tour = _unitOfWork.TourRepository.GetById(order.TourId)
             ?? throw new InvalidOperationException($"Tour with id {order.TourId} was not found.");
@@ -31,7 +36,8 @@ public class OrderService : BaseService<Order>, IOrderService
         var newOrder = new Order
         {
             OrderDate = DateTime.UtcNow,
-            TotalPrice = order.TotalPrice,
+            TotalPrice = tour.Price * order.TravelerCount,
+            TravelerCount = order.TravelerCount,
             Status = OrderStatus.Pending,
             Tourist = tourist,
             TravelAgent = travelAgent,
@@ -61,4 +67,7 @@ public class OrderService : BaseService<Order>, IOrderService
         _unitOfWork.OrderRepository.Update(existingOrder);
         _unitOfWork.SaveChanges();
     }
+
+    public async Task<IEnumerable<Order>> GetOrdersForTouristAsync(int touristId) =>
+        await _unitOfWork.OrderRepository.GetByTouristIdAsync(touristId);
 }

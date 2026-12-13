@@ -1,0 +1,23 @@
+@page "/customer"
+@implements IDisposable
+@inject TourAgency.Client.Services.AuthState Auth
+@attribute [Authorize]
+
+<PageTitle>My account · ჩამომTravel</PageTitle>
+
+<div class="empty-state-panel">
+    <p class="page-eyebrow">Account</p>
+    <h1 class="empty-state-heading">Hello, @Auth.Username!</h1>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Auth.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Auth.Changed -= StateHasChanged;
+    }
+}

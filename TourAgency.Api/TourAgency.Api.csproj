@@ -12,12 +12,14 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.11.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TourAgency.Repositories\TourAgency.Repositories.csproj" />
     <ProjectReference Include="..\TourAgency.Services\TourAgency.Services.csproj" />
+    <ProjectReference Include="..\TourAgency.Contracts\TourAgency.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

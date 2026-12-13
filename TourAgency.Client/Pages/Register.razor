@@ -1,0 +1,110 @@
+@page "/register"
+@inject TourAgency.Client.Services.AuthApiClient Api
+@inject TourAgency.Client.Services.AuthState Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Register · ჩამომTravel</PageTitle>
+
+<div class="auth-shell">
+    <div class="auth-side">
+        <div class="brand-lockup on-dark auth-side-brand">
+            <span class="brand-ka">ჩამომ</span><span class="brand-en">Travel</span>
+        </div>
+        <blockquote class="auth-side-quote">One account for your bookings and travel details.</blockquote>
+    </div>
+
+    <div class="auth-form-panel">
+        <p class="auth-eyebrow">Account</p>
+        <h2 class="auth-heading">Make an account.</h2>
+        <p class="auth-subheading">Register to start planning your next trip.</p>
+
+        <form @onsubmit="HandleRegister" @onsubmit:preventDefault="true">
+            <div class="mb-3">
+                <label class="form-label">First name</label>
+                <input class="form-control" @bind="firstName" placeholder="First name" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Last name</label>
+                <input class="form-control" @bind="lastName" placeholder="Last name" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Personal ID</label>
+                <input class="form-control" @bind="personalId" placeholder="Personal ID" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Date of birth</label>
+                <input class="form-control" type="date" @bind="dob" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input class="form-control" @bind="email" placeholder="Email" type="email" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phone <span class="text-muted">(optional)</span></label>
+                <input class="form-control" @bind="phone" placeholder="Phone" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Address <span class="text-muted">(optional)</span></label>
+                <input class="form-control" @bind="address" placeholder="Address" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input class="form-control" @bind="username" placeholder="Username" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input class="form-control" @bind="password" type="password" placeholder="Password" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <p class="mt-3 mb-0">@message</p>
+        }
+
+        <p class="auth-switch">Already have an account? <NavLink href="login">Log in</NavLink></p>
+    </div>
+</div>
+
+@code {
+    private string firstName = "";
+    private string lastName = "";
+    private string personalId = "";
+    private DateTime dob = DateTime.Today;
+    private string email = "";
+    private string phone = "";
+    private string address = "";
+    private string username = "";
+    private string password = "";
+    private string? message;
+
+    private async Task HandleRegister()
+    {
+        try
+        {
+            await Api.RegisterAsync(new TourAgency.Contracts.Requests.Users.RegisterRequest
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                PersonalId = personalId,
+                DoB = dob,
+                Email = email,
+                Phone = phone,
+                Address = address,
+                Username = username,
+                Password = password
+            });
+
+			var loginResult = await Api.LoginAsync(username, password);
+			Auth.SetSession(loginResult.Id, loginResult.Username, loginResult.Role, loginResult.FirstName);
+			Navigation.NavigateTo("/");
+
+            message = "Registered successfully. You can log in now.";
+        }
+        catch (Exception ex)
+        {
+            message = $"Registration failed: {ex.Message}";
+        }
+    }
+}

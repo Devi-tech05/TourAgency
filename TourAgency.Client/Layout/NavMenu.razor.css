@@ -1,0 +1,27 @@
+.top-navbar {
+    background: rgba(244, 239, 230, .92);
+    backdrop-filter: blur(14px) saturate(1.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: 3.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.navbar-brand {
+    margin-right: auto;
+}
+
+.avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: var(--color-page-bg);
+    font-weight: 600;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}

@@ -1,0 +1,266 @@
+.profile-page {
+    display: flex;
+    gap: 2.25rem;
+    max-width: 1180px;
+    margin: 40px auto 96px;
+    padding: 0 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.profile-sidebar {
+    flex: 0 1 280px;
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.profile-avatar-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+    padding: 1.75rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-page-bg);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.profile-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+}
+
+.profile-subtitle {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.profile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.profile-content {
+    flex: 1 1 480px;
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem;
+}
+
+.profile-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+}
+
+.profile-heading {
+    margin-bottom: 1.75rem;
+    font-size: 2rem;
+}
+
+.profile-subheading {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.profile-form-row {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.profile-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.profile-chip {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+}
+
+.profile-chip.selected {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-page-bg);
+}
+
+.profile-placeholder {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+}
+
+/* Shared row shape for Account / Payment methods / Notifications / Privacy -
+   label + description on the left, a value/toggle/action on the right. */
+.profile-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-setting-row:last-of-type {
+    border-bottom: none;
+}
+
+.profile-setting-label {
+    font-weight: 500;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+}
+
+.profile-setting-desc {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-top: 0.15rem;
+}
+
+.profile-setting-value {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-ink-soft);
+    flex-shrink: 0;
+}
+
+.profile-toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-border);
+    border: none;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease;
+}
+
+.profile-toggle.on {
+    background: var(--color-primary);
+}
+
+.profile-toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: left 0.15s ease;
+}
+
+.profile-toggle.on .profile-toggle-knob {
+    left: 21px;
+}
+
+.profile-bookings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.profile-booking-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-page-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 10px);
+}
+
+.profile-booking-title {
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.profile-booking-meta {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    margin-top: 0.2rem;
+}
+
+.profile-booking-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.profile-status-cancelled {
+    opacity: 0.65;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 700px) {
+    .profile-page {
+        flex-direction: column;
+    }
+
+    .profile-sidebar {
+        flex: none;
+        width: 100%;
+    }
+
+    .profile-form-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}

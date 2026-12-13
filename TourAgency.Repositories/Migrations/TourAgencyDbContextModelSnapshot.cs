@@ -161,48 +161,6 @@ namespace TourAgency.Repositories.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Contact", "TourAgency.Entities.Entities.Employee.Employee.Contact#ContactInfo", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<string>("Address")
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)")
-                                .HasColumnName("Address");
-
-                            b1.Property<string>("Email")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("nvarchar(100)")
-                                .HasColumnName("Email");
-
-                            b1.Property<string>("Phone")
-                                .HasMaxLength(15)
-                                .HasColumnType("nvarchar(15)")
-                                .HasColumnName("Phone");
-                        });
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "SystemColumns", "TourAgency.Entities.Entities.Employee.Employee.SystemColumns#SystemColumns", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<DateTime>("CreateDate")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("datetime2")
-                                .HasColumnName("CreateDate")
-                                .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                            b1.Property<bool>("IsDeleted")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("bit")
-                                .HasDefaultValue(false)
-                                .HasColumnName("IsDeleted");
-
-                            b1.Property<DateTime?>("UpdateDate")
-                                .HasColumnType("datetime2")
-                                .HasColumnName("UpdateDate");
-                        });
-
                     b.HasKey("Id");
 
                     b.ToTable("Employees", null, t =>
@@ -334,8 +292,13 @@ namespace TourAgency.Repositories.Migrations
                     b.Property<int>("TouristId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TravelAgentId")
+                    b.Property<int?>("TravelAgentId")
                         .HasColumnType("int");
+
+                    b.Property<int>("TravelerCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.HasKey("Id");
 
@@ -345,7 +308,10 @@ namespace TourAgency.Repositories.Migrations
 
                     b.HasIndex("TravelAgentId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", t =>
+                        {
+                            t.HasCheckConstraint("CK_Orders_TravelerCount", "[TravelerCount] >= 1");
+                        });
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Entities.Tour", b =>
@@ -660,6 +626,70 @@ namespace TourAgency.Repositories.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.OwnsOne("TourAgency.Entities.ComplexTypes.ContactInfo", "Contact", b1 =>
+                        {
+                            b1.Property<int>("EmployeeId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Address")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Address");
+
+                            b1.Property<string>("Email")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Email");
+
+                            b1.Property<string>("Phone")
+                                .HasMaxLength(15)
+                                .HasColumnType("nvarchar(15)")
+                                .HasColumnName("Phone");
+
+                            b1.HasKey("EmployeeId");
+
+                            b1.ToTable("Employees");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EmployeeId");
+                        });
+
+                    b.OwnsOne("TourAgency.Entities.ComplexTypes.SystemColumns", "SystemColumns", b1 =>
+                        {
+                            b1.Property<int>("EmployeeId")
+                                .HasColumnType("int");
+
+                            b1.Property<DateTime>("CreateDate")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("datetime2")
+                                .HasColumnName("CreateDate")
+                                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                            b1.Property<bool>("IsDeleted")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bit")
+                                .HasDefaultValue(false)
+                                .HasColumnName("IsDeleted");
+
+                            b1.Property<DateTime?>("UpdateDate")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UpdateDate");
+
+                            b1.HasKey("EmployeeId");
+
+                            b1.ToTable("Employees");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EmployeeId");
+                        });
+
+                    b.Navigation("Contact")
+                        .IsRequired();
+
+                    b.Navigation("SystemColumns")
+                        .IsRequired();
+
                     b.Navigation("User");
                 });
 
@@ -691,8 +721,7 @@ namespace TourAgency.Repositories.Migrations
                     b.HasOne("TourAgency.Entities.Entities.Employee.TravelAgent", "TravelAgent")
                         .WithMany("Orders")
                         .HasForeignKey("TravelAgentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Tour");
 

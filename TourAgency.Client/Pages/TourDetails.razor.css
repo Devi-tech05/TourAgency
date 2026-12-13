@@ -1,0 +1,183 @@
+.td-loading {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    color: var(--color-muted);
+}
+
+.td-page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+}
+
+.td-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+}
+
+.td-subline {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
+    margin-bottom: 1.5rem;
+}
+
+.td-subline .star {
+    color: var(--color-star);
+}
+
+.td-hero {
+    position: relative;
+    height: 320px;
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(160deg, #ECE5D7 0%, #D9CFC0 100%);
+    margin-bottom: 2rem;
+}
+
+.td-hero .tag-pill {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+}
+
+.td-body {
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.td-main {
+    flex: 1 1 480px;
+    min-width: 0;
+}
+
+.td-main hr {
+    border-color: var(--color-border);
+    margin: 1.75rem 0;
+}
+
+.td-meta-row {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+.td-section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin: 0 0 0.75rem;
+}
+
+.td-description {
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.td-stops {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.td-stops li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.td-stop-place {
+    font-weight: 500;
+}
+
+.td-stop-days {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+/* The signature Airbnb element - a booking card that stays put while the
+   description/route scroll past it. Sticky offset clears the site's own
+   sticky top nav (~62px) plus a little breathing room. */
+.td-booking-card {
+    flex: 0 0 320px;
+    position: sticky;
+    top: 90px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.td-booking-price {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--color-ink);
+}
+
+.td-booking-price-unit {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+.td-booking-field label {
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+
+.td-booking-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+}
+
+.td-booking-error {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.td-booking-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.td-booked-tag {
+    align-self: flex-start;
+}
+
+@media (max-width: 700px) {
+    .td-booking-card {
+        position: static;
+        flex-basis: auto;
+        width: 100%;
+    }
+}

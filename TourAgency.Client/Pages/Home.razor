@@ -1,0 +1,84 @@
+@page "/"
+@using TourAgency.Contracts.Responses.Tours
+@inject TourAgency.Client.Services.ToursApiClient ToursApi
+@inject Microsoft.JSInterop.IJSRuntime JS
+
+<PageTitle>ჩამომTravel</PageTitle>
+
+<div class="hero">
+    <div class="hero-inner">
+        <div class="hero-eyebrow">Est. 2014 · Tbilisi · Worldwide</div>
+        <blockquote class="hero-title">The world is a book, and those who do not travel read only one page.</blockquote>
+        <div class="hero-attribution">— Saint Augustine</div>
+
+        <div class="hero-actions">
+            <a href="tours" class="btn btn-primary">Explore now</a>
+            <a href="#search" class="btn btn-outline-light">Browse this season</a>
+        </div>
+    </div>
+</div>
+
+<section class="featured-carousel-section">
+    <div class="featured-carousel-header">
+        <div class="featured-carousel-title"><span class="featured-carousel-badge">★</span> Featured tours</div>
+        <div class="featured-carousel-nav">
+            <button class="carousel-arrow-btn" @onclick="ScrollFeaturedLeft" aria-label="Scroll left">←</button>
+            <button class="carousel-arrow-btn" @onclick="ScrollFeaturedRight" aria-label="Scroll right">→</button>
+        </div>
+    </div>
+
+    <div class="featured-carousel-track" id="featured-carousel">
+        @foreach (var tour in FeaturedTours)
+        {
+            <div class="featured-card">
+                <div class="featured-card-image">
+                    <span class="tour-image-location">📍 @PrimaryDestination(tour)</span>
+                </div>
+                <div class="featured-card-body">
+                    <div class="featured-card-title">@tour.Title</div>
+                    <div class="featured-card-chips">
+                        <span class="tag-pill">🕒 @DurationDays(tour) days</span>
+                        <span class="tag-pill">📅 @tour.StartDate.ToString("MMM yyyy")</span>
+                    </div>
+                    <div class="featured-card-price">$@tour.Price.ToString("N0")</div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+
+	private string? loadError;
+
+	// Shared by both the "On offer" grid and the featured carousel below - one
+	// fetch, no paging on the public Home page (paging lives in the Admin panel).
+	private List<TourAgency.Contracts.Responses.Tours.TourSummaryResponse> allTours = [];
+	private IEnumerable<TourSummaryResponse> FeaturedTours => allTours.Where(t => t.Price > 1000);
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			var result = await ToursApi.FetchActiveTours(page: 1, pageSize: 100);
+			allTours = result.Items;
+		}
+		catch (Exception)
+		{
+			loadError = "Couldn't load tours right now.";
+		}
+	}
+
+	private Task ScrollFeaturedLeft() => JS.InvokeVoidAsync("scrollCarousel", "featured-carousel", -1).AsTask();
+
+	private Task ScrollFeaturedRight() => JS.InvokeVoidAsync("scrollCarousel", "featured-carousel", 1).AsTask();
+
+    private string PrimaryDestination(TourSummaryResponse tour) =>
+        tour.Stops.Count == 0 ? "" : tour.Stops[0].CountryName;
+
+    private string Route(TourSummaryResponse tour) =>
+        string.Join(" → ", tour.Stops.Select(s => s.CityName));
+
+    private int DurationDays(TourSummaryResponse tour) =>
+        (tour.EndDate.Date - tour.StartDate.Date).Days;
+}

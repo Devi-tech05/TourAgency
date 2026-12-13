@@ -7,7 +7,14 @@ namespace TourAgency.Services;
 
 public class TouristService : BaseService<Tourist>, ITouristService
 {
-    public TouristService(IUnitOfWork unitOfWork)
-        : base(unitOfWork.TouristRepository) { }
+    private readonly IUnitOfWork _unitOfWork;
 
+    public TouristService(IUnitOfWork unitOfWork)
+        : base(unitOfWork.TouristRepository)
+    {
+        _unitOfWork = unitOfWork;
+    }
+
+    public (IEnumerable<Tourist> Items, int TotalCount) GetCustomers(int page, int pageSize) =>
+        _unitOfWork.TouristRepository.GetTouristsWithOrders(page, pageSize);
 }

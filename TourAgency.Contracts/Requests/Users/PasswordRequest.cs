@@ -1,0 +1,8 @@
+namespace TourAgency.Contracts.Requests.Users
+{
+    public record PasswordRequest
+    {
+        // Plain-text password coming from the client. Hashing happens in the service, never here.
+        public required string Password { get; init; }
+    }
+}

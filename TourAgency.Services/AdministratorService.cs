@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Employees;
+using TourAgency.Contracts.Requests.Employees;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services;
@@ -12,14 +12,14 @@ public class AdministratorService(IUnitOfWork unitOfWork) : BaseService<Administ
 {
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-    public TravelAgent AddAgent(CreateTravelAgentRequest request)
+    public TravelAgent AddAgent(CreateEmployeeRequest request)
     {
         var agent = new TravelAgent
         {
             FirstName = request.FirstName,
             LastName = request.LastName,
             Contact = new ContactInfo { Email = request.Email },
-            Role = request.Role
+            Role = Role.TravelAgent
         };
 
         _unitOfWork.TravelAgentRepository.Add(agent);

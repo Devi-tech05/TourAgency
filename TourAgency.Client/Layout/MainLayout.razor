@@ -1,0 +1,66 @@
+﻿@inherits LayoutComponentBase
+@inject TourAgency.Client.Services.AuthState Auth
+<div class="page">
+    <NavMenu />
+
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="footer-col footer-brand">
+                <span class="brand-lockup">
+                    <span class="brand-ka">ჩამომ</span><span class="brand-en">Travel</span>
+                </span>
+                <p class="footer-blurb">A small Georgian agency running slow, well-made trips - at home in the Caucasus and out across the world.</p>
+                <div class="footer-mono">Licence TA-2014-0871 · IATA accredited</div>
+            </div>
+
+            <div class="footer-col">
+                <span class="footer-links-title">Office</span>
+                <p class="footer-address">7 Erekle II Street<br />Old Tbilisi, 0105<br />Georgia</p>
+                <p class="footer-address">Mon–Sat, 10:00–19:00 (GMT+4)</p>
+                <a href="/#search">Get directions</a>
+            </div>
+
+            <div class="footer-col">
+                <span class="footer-links-title">Contact</span>
+                <div class="footer-mono">+995 322 44 18 06</div>
+                <div class="footer-mono">+995 599 41 22 70</div>
+                <a href="mailto:hello@@chamomtravel.ge">hello@@chamomtravel.ge</a>
+                <a href="/#search">Emergency line for travellers</a>
+            </div>
+
+            <nav class="footer-col footer-links">
+                <span class="footer-links-title">Company</span>
+                <NavLink href="" Match="NavLinkMatch.All">All tours</NavLink>
+                @if (Auth.IsLoggedIn)
+                {
+                    <NavLink href="profile">My profile</NavLink>
+                }
+                else
+                {
+                    <NavLink href="login">Log in</NavLink>
+                    <NavLink href="register">Register</NavLink>
+                }
+                <span class="footer-static">Terms · Privacy · Refunds</span>
+            </nav>
+        </div>
+
+        <div class="site-footer-bottom">
+            <span>© @DateTime.Now.Year ჩამომTravel LLC. All rights reserved.</span>
+            <span>Made in Tbilisi · Prices in USD</span>
+        </div>
+    </footer>
+</div>
+
+@code {
+	protected override async Task OnInitializedAsync()
+	{
+		await base.OnInitializedAsync();
+		await Auth.InitializeAsync();
+	}
+}

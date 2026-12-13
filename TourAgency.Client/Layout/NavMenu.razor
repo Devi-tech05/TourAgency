@@ -1,0 +1,100 @@
+﻿@implements IDisposable
+@inject TourAgency.Client.Services.AuthState Auth
+@inject NavigationManager Navigation
+
+<nav class="navbar navbar-expand-lg navbar-light top-navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand brand-lockup" href="">
+            <span class="brand-ka">ჩამომ</span><span class="brand-en">Travel</span>
+        </a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse @NavMenuCssClass">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Home</NavLink>
+                </li>
+
+                @if (Auth.IsLoggedIn)
+                {
+					<li class="nav-item d-flex align-items-center gap-2">
+						<a class="nav-link" href="" @onclick="HandleLogout" @onclick:preventDefault="true">
+							Log out
+						</a>
+                        <NavLink class="avatar-link" href="profile" title="View profile">
+                            <span class="avatar-circle">@AvatarInitial</span>
+                        </NavLink>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="register">Register</NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link nav-link-cta" href="@loginHref">Log in</NavLink>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+@code {
+    private bool collapseNavMenu = true;
+    private string loginHref = "login";
+
+    private string? NavMenuCssClass => collapseNavMenu ? null : "show";
+
+    private string AvatarInitial =>
+        !string.IsNullOrEmpty(Auth.FirstName) ? Auth.FirstName[..1].ToUpperInvariant() :
+        !string.IsNullOrEmpty(Auth.Username) ? Auth.Username[..1].ToUpperInvariant() : "?";
+
+    protected override void OnInitialized()
+    {
+        UpdateLoginHref();
+        Navigation.LocationChanged += OnLocationChanged;
+        Auth.Changed += StateHasChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateLoginHref();
+        StateHasChanged();
+    }
+
+    private void UpdateLoginHref()
+    {
+        var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var pathOnly = relativePath.Split('?')[0];
+
+        if (string.Equals(pathOnly, "login", StringComparison.OrdinalIgnoreCase) 
+        ||  string.Equals(pathOnly, "register", StringComparison.OrdinalIgnoreCase))
+        {
+            loginHref = "login";
+            return;
+        }
+
+        var returnUrl = Uri.EscapeDataString("/" + relativePath);
+        loginHref = $"login?returnUrl={returnUrl}";
+    }
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    private async Task HandleLogout()
+    {
+        await Auth.Clear();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+		Auth.Changed -= StateHasChanged;
+    }
+}

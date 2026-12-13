@@ -3,7 +3,7 @@ using TourAgency.Entities.Entities.Employee;
 using TourAgency.Entities.Enums;
 using TourAgency.Services.Interfaces.Repositories;
 using TourAgency.Services.Interfaces.Services;
-using TourAgency.Services.Models.Requests.Employees;
+using TourAgency.Contracts.Requests.Employees;
 using TourAgency.Services.RootServices;
 
 namespace TourAgency.Services.Tests
@@ -30,12 +30,15 @@ namespace TourAgency.Services.Tests
             _sut = new ServicesFactory(_unitOfWorkMock.Object).AdministratorService;
         }
 
-        private static CreateTravelAgentRequest ValidRequest() => new()
+        private static CreateEmployeeRequest ValidRequest() => new()
         {
+            Username = "anna.keller",
+            Password = "Password123!",
             FirstName = "Anna",
             LastName = "Keller",
-            Email = "anna.keller@agency.com",
-            Role = Role.TravelAgent
+            Gender = 'F',
+            Specialty = "General",
+            Email = "anna.keller@agency.com"
         };
 
         [Test]
@@ -71,13 +74,11 @@ namespace TourAgency.Services.Tests
         }
 
         [Test]
-        public void AddAgent_ValidRequest_MapsRole()
+        public void AddAgent_ValidRequest_SetsRoleToTravelAgent()
         {
-            var request = ValidRequest() with { Role = Role.Administrator };
+            var result = _sut.AddAgent(ValidRequest());
 
-            var result = _sut.AddAgent(request);
-
-            Assert.That(result.Role, Is.EqualTo(Role.Administrator));
+            Assert.That(result.Role, Is.EqualTo(Role.TravelAgent));
         }
 
         [Test]
